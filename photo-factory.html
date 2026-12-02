@@ -163,14 +163,14 @@ const TEMPLATES = [
     photoMode: "under",
     photo: { x:0, y:0, w:1080, h:1350 },
     fields: [
-      { key:"hrole", group:"上の帯（紺）の肩書きと名前", label:"肩書き", ph:"例：月見野市政策委員", max:20, x:56, cy:34, align:"left", color:YELLOW, table:"brole", def:"M", maxW:530, block:"hdr2", blockX:56, blockY:61, pitch:54 },
-      { key:"hname", group:"上の帯（紺）の肩書きと名前", label:"名前", ph:"例：兎野ぴょん太", max:14, x:56, cy:88, align:"left", color:WHITE, table:"bname", def:"M", maxW:530, block:"hdr2", blockX:56, blockY:61, pitch:54 },
-      { key:"date", group:"右上の日付", label:"日付（丸い枠の中・中央揃え）", ph:"例：2026.12.31", max:20, x:829, cy:192, align:"center", color:NAVY, table:"date", def:"M", maxW:380 },
-      { key:"badge0", group:"左上のバッジ（2行・中央揃え）", label:"1行目", ph:"例：活動", max:10, x:197, cy:232, align:"center", color:NAVY, table:"badge", def:"M", maxW:250 },
-      { key:"badge1", group:"左上のバッジ（2行・中央揃え）", label:"2行目", ph:"例：報告", max:10, x:197, cy:323, align:"center", color:NAVY, table:"badge", def:"M", maxW:250 },
+      { key:"hrole", group:"上の帯（紺）の肩書きと名前（1行）", label:"肩書き", ph:"例：月見野市政策委員", max:20, x:56, cy:61, align:"left", color:YELLOW, table:"brole", def:"M", maxW:530, fixed:true, chain:"hdr", chainX:56, chainY:61, chainMaxW:530, chainGap:18 },
+      { key:"hname", group:"上の帯（紺）の肩書きと名前（1行）", label:"名前", ph:"例：兎野ぴょん太", max:14, x:56, cy:61, align:"left", color:WHITE, table:"bname", def:"M", maxW:530, fixed:true, chain:"hdr", chainX:56, chainY:61, chainMaxW:530, chainGap:18 },
+      { key:"date", group:"右上の日付", label:"日付（丸い枠の中・中央揃え）", ph:"例：2026.12.31", max:20, x:829, cy:192, align:"center", color:NAVY, table:"date", def:"M", maxW:380, inkCenter:true },
+      { key:"badge0", group:"左上のバッジ（2行・中央揃え）", label:"1行目", ph:"例：活動", max:10, x:197, cy:234, align:"center", color:NAVY, table:"badge", def:"M", maxW:250, inkCenter:true, block:"badge2", blockX:197, blockY:278, pitch:88 },
+      { key:"badge1", group:"左上のバッジ（2行・中央揃え）", label:"2行目", ph:"例：報告", max:10, x:197, cy:322, align:"center", color:NAVY, table:"badge", def:"M", maxW:250, inkCenter:true, block:"badge2", blockX:197, blockY:278, pitch:88 },
       { key:"band0", group:"青い帯の文字（2行・中央揃え）", label:"1行目（白）", ph:"例：月見野駅で初めての街頭活動！", max:30, x:540, cy:992, align:"center", color:WHITE, table:"band", def:"M", maxW:980, rotate:-4, block:"band2", blockX:540, blockY:1026, pitch:82 },
       { key:"band1", group:"青い帯の文字（2行・中央揃え）", label:"2行目（黄色）", ph:"例：手を振ってくださって感謝！", max:30, x:540, cy:1074, align:"center", color:YELLOW, table:"band", def:"M", maxW:980, rotate:-4, block:"band2", blockX:540, blockY:1026, pitch:82 },
-      { key:"foot", group:"黄色い帯の文字（中央揃え）", label:"1行", ph:"例：次回は12月13日（土）11:00～月見野駅西口で駅頭の予定です", max:40, x:540, cy:1286, align:"center", color:NAVY, table:"foot", def:"L", maxW:1000 }
+      { key:"foot", group:"黄色い帯の文字（中央揃え）", label:"1行", ph:"例：次回は12月13日（土）11:00～月見野駅西口で駅頭の予定です", max:40, x:540, cy:1286, align:"center", color:NAVY, table:"foot", def:"L", maxW:1000, inkCenter:true }
     ]
   },
   {
@@ -349,7 +349,7 @@ function drawField(tpl, fld, per, ov){
   if (!t) return;
   if (ov) fld = Object.assign({}, fld, ov);
   const f = FONTS[state.font] || FONTS.gothic;
-  const startPx = fieldPx(tpl, fld, per);
+  const startPx = fld.forcePx || fieldPx(tpl, fld, per);
   if (fld.mode === "rot90") {
     // Horizontal text rotated 90 degrees clockwise: reads top to bottom,
     // anchored at topY. maxW is the available length along the column.
@@ -407,16 +407,22 @@ function drawField(tpl, fld, per, ov){
     o.textBaseline = "alphabetic";
     o.fillText(t, 0, px * 1.5);
     const data = o.getImageData(0, 0, oc.width, oc.height).data;
-    let top = -1, bottom = -1;
+    let top = -1, bottom = -1, left = -1, right = -1;
     for (let yy = 0; yy < oc.height; yy++) {
-      let any = false;
       for (let xx = 0; xx < oc.width; xx++) {
-        if (data[(yy * oc.width + xx) * 4 + 3] > 0) { any = true; break; }
+        if (data[(yy * oc.width + xx) * 4 + 3] > 0) {
+          if (top < 0) top = yy;
+          bottom = yy;
+          if (left < 0 || xx < left) left = xx;
+          if (xx > right) right = xx;
+        }
       }
-      if (any) { if (top < 0) top = yy; bottom = yy; }
     }
     if (top < 0) return;
-    ctx.drawImage(oc, fld.x, Math.round(fld.cy - (top + bottom) / 2));
+    let dx = fld.x - left; // align: left
+    if (fld.align === "center") dx = fld.x - (left + right) / 2;
+    if (fld.align === "right") dx = fld.x - right;
+    ctx.drawImage(oc, Math.round(dx), Math.round(fld.cy - (top + bottom) / 2));
     return;
   }
   const px = (fld.fixed ? startPx : fitPx(t, fld.maxW, startPx));
@@ -466,6 +472,34 @@ function render(){
         pivot: { x: fld.blockX, y: fld.blockY }
       };
     });
+  }
+  // Chain fields (e.g. role + name on one line): laid out left to right,
+  // each starting after the previous field's measured width + gap, so they
+  // never overlap; if the whole chain is wider than chainMaxW, every field
+  // shrinks by the same ratio.
+  const chains = {};
+  for (const fld of curTpl.fields) {
+    if (fld.chain && (per.texts[fld.key] || "").trim()) {
+      (chains[fld.chain] = chains[fld.chain] || []).push(fld);
+    }
+  }
+  for (const name of Object.keys(chains)) {
+    const list = chains[name];
+    const head = list[0];
+    const f = FONTS[state.font] || FONTS.gothic;
+    const items = list.map(fld => {
+      const px = fieldPx(curTpl, fld, per);
+      ctx.font = f.weight + " " + px + "px " + fontStack();
+      return { fld, px, w: ctx.measureText((per.texts[fld.key] || "").trim()).width };
+    });
+    const gap = head.chainGap != null ? head.chainGap : 18;
+    const total = items.reduce((s, it) => s + it.w, 0) + gap * (items.length - 1);
+    const scale = total > (head.chainMaxW || 9999) ? (head.chainMaxW / total) : 1;
+    let cx = head.chainX;
+    for (const it of items) {
+      overrides[it.fld.key] = { x: cx, cy: head.chainY, forcePx: it.px * scale };
+      cx += it.w * scale + gap;
+    }
   }
   for (const fld of curTpl.fields) drawField(curTpl, fld, per, overrides[fld.key]);
 }
