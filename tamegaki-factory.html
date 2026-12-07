@@ -60,7 +60,8 @@
     <span class="wt">⚠️必ず守ってください</span><br>
     為書きを作るタイミング：いつでもOK<br>
     為書きをSNSに載せるタイミング：告示日の届出後〜投票日前日のみOK。告示前、投票日当日はダメです！<br>
-    為書きの送付は告示日の届出後〜投票日前日に！！
+    為書きの送付は告示日の届出後〜投票日前日に！！<br>
+    18歳未満の方と、選挙運動が禁止されている職種の方は、為書きの送付・投稿はできません
   </div>
 
   <div class="cols">
@@ -113,8 +114,9 @@
 
   <h2>5. 保存</h2>
   <label class="ack"><input type="checkbox" id="ackCheck"> 注意事項理解しました！守ります！</label>
+  <label class="ack"><input type="checkbox" id="ageCheck"> 私は18歳以上であり、選挙運動が禁止されている職種ではありません</label>
   <button class="act" id="saveBtn" type="button" disabled>画像を保存する</button>
-  <p class="hint">印刷する場合は、A4判に4面付け（はがきサイズ×4）するとちょうどいい大きさです。</p>
+  <p class="hint">印刷する場合は、A4判に4面付けするとちょうどいい大きさです。</p>
 
   </div>
   <div class="previewCol">
@@ -414,7 +416,9 @@ document.querySelectorAll("#tplSeg button").forEach((b) => b.addEventListener("c
 })();
 
 // ---- save / share ----
-$("ackCheck").addEventListener("change", (e) => { $("saveBtn").disabled = !e.target.checked; });
+const gateSave = () => { $("saveBtn").disabled = !($("ackCheck").checked && $("ageCheck").checked); };
+$("ackCheck").addEventListener("change", gateSave);
+$("ageCheck").addEventListener("change", gateSave);
 const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 function canvasBlob() { return new Promise((res) => cv.toBlob(res, "image/png")); }
 $("saveBtn").addEventListener("click", async () => {
