@@ -75,6 +75,9 @@
     <h2>2. 応援メッセージ</h2>
     <label>メッセージ（黄色いバーの右側・最大5行くらい）</label>
     <textarea id="inMsg" rows="4" maxlength="120" placeholder="例：地元の声を市政に届けてください。応援しています！"></textarea>
+    <label>メッセージの文字の大きさ</label>
+    <select id="szMsg"></select>
+    <p class="hint">行数が多いときは、はみ出さないように自動で少し小さくなります。</p>
   </div>
 
   <h2>3. 送る人</h2>
@@ -142,7 +145,7 @@ const TPLS = {
 };
 const LS_KEY = "tamegaki-factory-v1";
 let state = { tpl: "pop", role: "", name: "", msg: "", stitle: "", sname: "", font: "gothic",
-              nameSize: "L", roleSize: "M",
+              nameSize: "L", roleSize: "M", msgSize: "M",
               photoPos: { pop: { dx: 0, dy: 0, k: 1 }, classic: { dx: 0, dy: 0, k: 1 } } };
 try {
   const s = JSON.parse(localStorage.getItem(LS_KEY) || "null");
@@ -294,9 +297,11 @@ function render() {
     const msg = state.msg.replace(/\s+$/g, "");
     if (msg.trim()) {
       const lines = msg.split("\n");
-      let px = 40;
+      let px = { S: 28, M: 40, L: 52, XL: 64 }[state.msgSize] || 40;
       ctx.font = fontOf(px);
       while (px > 18 && lines.some((l) => ctx.measureText(l).width > 655)) { px -= 2; ctx.font = fontOf(px); }
+      const maxBlockH = 175; // yellow bar height (y1365-1540)
+      if (px * 1.32 * lines.length > maxBlockH) px = Math.max(18, Math.floor(maxBlockH / (1.32 * lines.length)));
       const pitch = px * 1.32;
       const total = pitch * lines.length;
       let cy = 1452 - total / 2 + pitch / 2;
@@ -337,6 +342,7 @@ function fillSize(sel, suffix) {
 }
 fillSize($("szName"), "（名前）");
 fillSize($("szRole"), "（肩書き）");
+fillSize($("szMsg"), "（メッセージ）");
 function syncInputs() {
   $("inRole").value = state.role;
   $("inName").value = state.name;
@@ -345,6 +351,7 @@ function syncInputs() {
   $("inSName").value = state.sname;
   $("szName").value = state.nameSize;
   $("szRole").value = state.roleSize;
+  $("szMsg").value = state.msgSize;
   $("photoScale").value = Math.round((pos().k || 1) * 100);
   document.querySelectorAll("#fontSeg button").forEach((b) => b.classList.toggle("on", b.dataset.f === state.font));
   document.querySelectorAll("#tplSeg button").forEach((b) => b.classList.toggle("on", b.dataset.t === state.tpl));
@@ -357,6 +364,7 @@ $("inSTitle").addEventListener("input", (e) => { state.stitle = e.target.value; 
 $("inSName").addEventListener("input", (e) => { state.sname = e.target.value; saveState(); render(); });
 $("szName").addEventListener("change", (e) => { state.nameSize = e.target.value; saveState(); render(); });
 $("szRole").addEventListener("change", (e) => { state.roleSize = e.target.value; saveState(); render(); });
+$("szMsg").addEventListener("change", (e) => { state.msgSize = e.target.value; saveState(); render(); });
 $("photoScale").addEventListener("input", (e) => { pos().k = e.target.value / 100; saveState(); render(); });
 $("photoReset").addEventListener("click", () => { state.photoPos[state.tpl] = { dx: 0, dy: 0, k: 1 }; syncInputs(); saveState(); render(); });
 document.querySelectorAll("#fontSeg button").forEach((b) => b.addEventListener("click", () => {
