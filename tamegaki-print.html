@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>為書き印刷シートメーカー｜こくみん選挙ツール工房</title>
+<meta name="description" content="届いた為書き画像を最大4枚、A4判に4面付けした印刷用シートが作れます。事務所での印刷・掲示用に。">
+<style>
+  body { font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", "Noto Sans JP", sans-serif; margin: 0; background: #f6f7f9; color: #1c2733; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 20px 16px 48px; }
+  @media (min-width: 900px) {
+    .wrap { max-width: 1180px; }
+    .cols { display: flex; gap: 28px; align-items: flex-start; }
+    .controls { flex: 1 1 auto; min-width: 0; }
+    .previewCol { flex: 0 0 400px; position: sticky; top: 16px; }
+    .previewCol h2 { margin-top: 22px; }
+  }
+  h1 { font-size: 24px; margin: 4px 0 2px; }
+  .sub { color: #31517a; font-weight: 700; font-size: 14px; margin: 0 0 10px; }
+  .lead { font-size: 14px; line-height: 1.8; }
+  h2 { font-size: 16px; margin: 22px 0 8px; }
+  button.act { width: 100%; font-size: 17px; font-weight: 700; padding: 14px; border: 0; border-radius: 10px; background: #0b4fa2; color: #fff; margin-top: 14px; cursor: pointer; }
+  button.sub2 { width: 100%; font-size: 15px; font-weight: 700; padding: 11px; border: 1px solid #0b4fa2; border-radius: 10px; background: #fff; color: #0b4fa2; margin-top: 10px; cursor: pointer; }
+  #preview { width: 100%; height: auto; display: block; background: #fff; border: 1px solid #dde3ea; border-radius: 10px; }
+  .hint { font-size: 12px; color: #5a6a7a; line-height: 1.7; margin-top: 6px; }
+  .slots { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .slot { background: #fff; border: 1px solid #dde3ea; border-radius: 10px; padding: 10px; }
+  .slot .thumb { width: 100%; aspect-ratio: 1181 / 1748; background: #eef1f5; border-radius: 6px; display: flex; align-items: center; justify-content: center; overflow: hidden; color: #5a6a7a; font-size: 13px; font-weight: 700; }
+  .slot .thumb img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .slot label.pick { display: block; text-align: center; margin-top: 8px; font-size: 14px; font-weight: 700; padding: 9px; border: 1px solid #0b4fa2; border-radius: 8px; color: #0b4fa2; cursor: pointer; }
+  .slot button.rm { width: 100%; margin-top: 6px; font-size: 13px; padding: 7px; border: 1px solid #c8d2dd; border-radius: 8px; background: #fff; color: #5a6a7a; cursor: pointer; }
+  .slot input[type="file"] { display: none; }
+  footer { margin-top: 34px; font-size: 13px; }
+  footer a { color: #0b4fa2; }
+  #overlay { position: fixed; inset: 0; background: rgba(0,0,0,.88); display: none; z-index: 50; padding: 18px; box-sizing: border-box; }
+  #overlay img { max-width: 100%; max-height: 82%; display: block; margin: 0 auto; }
+  #overlay p { color: #fff; text-align: center; font-size: 15px; line-height: 1.8; }
+  #overlay button { display: block; margin: 10px auto; padding: 10px 26px; font-size: 15px; font-weight: 700; border: 0; border-radius: 8px; background: #fff; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>為書き印刷シートメーカー</h1>
+  <p class="sub">こくみん選挙ツール工房</p>
+  <p class="lead">届いた為書きの画像を、A4判に4面付けした印刷用シートにまとめます。事務所の壁に貼る分などの印刷用です。読み込んだ画像は、あなたの端末の中だけで処理され、外部に送信されることはありません。</p>
+
+  <div class="cols">
+  <div class="controls">
+    <h2>1. 為書きの画像（最大4枚）</h2>
+    <div class="slots" id="slots"></div>
+    <button class="sub2" id="clearBtn" type="button">全部クリアする</button>
+
+    <h2>2. 保存</h2>
+    <button class="act" id="saveBtn" type="button">印刷用シートを保存する</button>
+    <p class="hint">A4判いっぱいに印刷してください（フチなし印刷がおすすめです）。切り分けの目安になる薄いガイド線が入ります。普通の印刷では、プリンタの余白の分だけ少し縮小されることがあります。</p>
+  </div>
+
+  <div class="previewCol">
+    <h2>プレビュー</h2>
+    <canvas id="preview" width="2480" height="3508"></canvas>
+  </div>
+  </div>
+
+  <footer><a href="index.html">&larr; トップページへ</a>｜<a href="tamegaki-factory.html">為書きメーカー</a><br>こくみん選挙ツール工房</footer>
+</div>
+<div id="overlay">
+  <img id="overlayImg" alt="印刷用シート">
+  <p>画像を長押しして「写真に追加」／「画像を保存」を選んでください。</p>
+  <button id="overlayClose" type="button">閉じる</button>
+</div>
+
+<script>
+"use strict";
+const SW = 2480, SH = 3508;         // A4 at 300dpi
+const CW = 1181, CH = 1748;         // postcard cell
+const MX = (SW - CW * 2) / 2;       // 59
+const MY = (SH - CH * 2) / 2;       // 6
+const cv = document.getElementById("preview");
+const ctx = cv.getContext("2d");
+const imgs = [null, null, null, null];   // HTMLImageElement or null
+const dataUrls = [null, null, null, null];
+
+function idbOpen() {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open("kobo-media", 1);
+    r.onupgradeneeded = () => { r.result.createObjectStore("photos"); };
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+async function idbSet(key, val) { const db = await idbOpen(); return new Promise((res, rej) => { const tx = db.transaction("photos", "readwrite"); if (val === null) tx.objectStore("photos").delete(key); else tx.objectStore("photos").put(val, key); tx.oncomplete = res; tx.onerror = () => rej(tx.error); }); }
+async function idbGet(key) { const db = await idbOpen(); return new Promise((res, rej) => { const rq = db.transaction("photos").objectStore("photos").get(key); rq.onsuccess = () => res(rq.result || null); rq.onerror = () => rej(rq.error); }); }
+
+function render() {
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, SW, SH);
+  for (let i = 0; i < 4; i++) {
+    const x = MX + (i % 2) * CW;
+    const y = MY + Math.floor(i / 2) * CH;
+    const im = imgs[i];
+    if (im) {
+      const sc = Math.min(CW / im.width, CH / im.height);
+      const w = im.width * sc, h = im.height * sc;
+      ctx.drawImage(im, x + (CW - w) / 2, y + (CH - h) / 2, w, h);
+    }
+  }
+  // cut guides
+  ctx.strokeStyle = "#c9d3de";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  for (let i = 0; i < 4; i++) {
+    const x = MX + (i % 2) * CW;
+    const y = MY + Math.floor(i / 2) * CH;
+    ctx.strokeRect(x + 1, y + 1, CW - 2, CH - 2);
+  }
+  ctx.stroke();
+}
+
+const slotsEl = document.getElementById("slots");
+const slotEls = [];
+for (let i = 0; i < 4; i++) {
+  const d = document.createElement("div");
+  d.className = "slot";
+  d.innerHTML = '<div class="thumb">' + (i + 1) + '枚目</div>' +
+    '<label class="pick">画像を選ぶ<input type="file" accept="image/*"></label>' +
+    '<button class="rm" type="button">外す</button>';
+  slotsEl.appendChild(d);
+  const fileInp = d.querySelector('input[type="file"]');
+  const thumb = d.querySelector(".thumb");
+  fileInp.addEventListener("change", () => {
+    const file = fileInp.files && fileInp.files[0];
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    const im = new Image();
+    im.onload = () => {
+      const maxW = 1181;
+      const sc = Math.min(1, maxW / im.width);
+      const c = document.createElement("canvas");
+      c.width = Math.round(im.width * sc); c.height = Math.round(im.height * sc);
+      c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+      const data = c.toDataURL("image/jpeg", 0.88);
+      setSlot(i, data);
+      idbSet("print-sheet-" + i, data).catch(() => {});
+      URL.revokeObjectURL(url);
+    };
+    im.src = url;
+  });
+  d.querySelector(".rm").addEventListener("click", () => {
+    setSlot(i, null);
+    idbSet("print-sheet-" + i, null).catch(() => {});
+  });
+  slotEls.push({ thumb });
+}
+function setSlot(i, data) {
+  dataUrls[i] = data;
+  if (data) {
+    const im = new Image();
+    im.onload = () => { imgs[i] = im; render(); };
+    im.src = data;
+    slotEls[i].thumb.innerHTML = "";
+    const t = new Image();
+    t.src = data;
+    slotEls[i].thumb.appendChild(t);
+  } else {
+    imgs[i] = null;
+    slotEls[i].thumb.textContent = (i + 1) + "枚目";
+    render();
+  }
+}
+document.getElementById("clearBtn").addEventListener("click", () => {
+  for (let i = 0; i < 4; i++) { setSlot(i, null); idbSet("print-sheet-" + i, null).catch(() => {}); }
+});
+
+const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+document.getElementById("saveBtn").addEventListener("click", async () => {
+  const blob = await new Promise((res) => cv.toBlob(res, "image/png"));
+  if (!blob) return;
+  const file = new File([blob], "tamegaki-sheet.png", { type: "image/png" });
+  if (isIOS && navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); return; } catch (e) { /* fall through */ }
+  }
+  if (isIOS) {
+    document.getElementById("overlayImg").src = cv.toDataURL("image/png");
+    document.getElementById("overlay").style.display = "block";
+    return;
+  }
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "tamegaki-sheet.png";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+});
+document.getElementById("overlayClose").addEventListener("click", () => { document.getElementById("overlay").style.display = "none"; });
+
+(async () => {
+  for (let i = 0; i < 4; i++) {
+    try { const d = await idbGet("print-sheet-" + i); if (d) setSlot(i, d); } catch (e) {}
+  }
+  render();
+})();
+</script>
+</body>
+</html>
