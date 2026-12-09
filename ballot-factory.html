@@ -25,6 +25,18 @@
   <div class="form">
     <h1>投票用紙の書き方 画像工場</h1>
     <p class="note">入力すると右の画像がその場で作られます。写真はこの端末の中だけで処理され、どこにも送信されません。できあがったら「PNGをダウンロード」を押してください（1080×1350）。</p>
+    <div style="background:#eef4fc;border:1px solid #b8cfe9;border-radius:10px;padding:12px 14px;margin:10px 0 14px">
+      <p style="margin:0;font-weight:700">まず、背景を消した候補者の写真を用意しましょう</p>
+      <details style="margin-top:6px">
+        <summary style="cursor:pointer;color:#0b4fa2;font-weight:700">やり方はこちら（機種別）</summary>
+        <div style="font-size:14px;line-height:1.8;margin-top:8px">
+          <b>iPhone</b>：写真アプリで写真を開く → 人物を長押し → 「共有」→「画像を保存」。背景が透明な画像がもう1枚できます<br>
+          <b>Galaxy</b>：ギャラリーで写真を開く → 人物を長押し → 画像として保存<br>
+          <b>その他のAndroid</b>：ギャラリーの切り抜き機能（写真を開いて人物を長押し）をお試しください<br>
+          <b>うまくいかない場合</b>：remove.bgなどの無料の背景消しサイトでも作れます（写真がそのサイトに送信されます。公開用の写真でどうぞ）
+        </div>
+      </details>
+    </div>
     <label>選挙エリア（例：群馬県はねうさ町）</label>
     <input type="text" id="area" value="群馬県はねうさ町">
     <label>選挙名（例：はねうさ町議会議員選挙）</label>
@@ -38,16 +50,13 @@
     <label>投票日</label>
     <input type="date" id="voteDay" value="2026-03-01">
     <label>候補者写真（なくても作れます）</label>
-    <p class="note" style="margin:0 0 6px">左下のスペースは候補者の写真を入れる場所です。背景を消した「切り抜き写真」を入れると、人物がそのまま合成されて見栄えがします。写真を選んだあと、下の「背景を消す（切り抜き）」ボタンでも切り抜けます。</p>
+    <p class="note" style="margin:0 0 6px">最初に準備していた背景を消した写真を選びましょう。左下のスペースに人物がそのまま合成されます（ふつうの写真も使えます）。</p>
     <input type="file" id="photo" accept="image/*">
     <div id="photoTools" style="display:none">
       <label>写真の大きさ</label>
       <input type="range" id="zoom" min="100" max="300" value="100" style="width:100%">
       <p class="note" style="margin:4px 0 0">写真はプレビューの上でドラッグして動かせます。スマホはピンチ、PCはマウスホイールでも拡大縮小できます。</p>
       <button type="button" id="resetPhoto" style="background:#666;margin-top:10px;padding:9px;font-size:14px">写真の位置をリセット</button>
-      <button type="button" id="cutoutBtn" style="margin-top:10px;padding:9px;font-size:14px">背景を消す（切り抜き）</button>
-      <button type="button" id="restoreBtn" style="display:none;background:#666;margin-top:10px;padding:9px;font-size:14px">元の写真に戻す</button>
-      <p class="note" id="cutoutStatus" style="margin:6px 0 0"></p>
     </div>
     <button id="download">PNGをダウンロード</button>
   </div>
@@ -65,7 +74,6 @@ const ctx = cv.getContext('2d');
 const templateImg = new Image();
 const PHOTO_R = { x: 0, y: 600, w: 505, h: 750 };
 let photoImg = null;
-let photoOrig = null;
 let photoCutout = false;
 let photoState = { zoom: 1, dx: 0, dy: 0 };
 function photoGeom() {
@@ -91,6 +99,17 @@ function resetPhoto() {
   photoState.dy = photoCutout ? (PHOTO_R.h - dh) : 0;
   clampPhoto();
   const z = document.getElementById('zoom'); if (z) z.value = 100;
+}
+
+function hasTransparency(img) {
+  try {
+    const c = document.createElement('canvas'); c.width = 48; c.height = 48;
+    const g = c.getContext('2d');
+    g.drawImage(img, 0, 0, 48, 48);
+    const d = g.getImageData(0, 0, 48, 48).data;
+    for (let i = 3; i < d.length; i += 4) { if (d[i] < 250) return true; }
+    return false;
+  } catch (e) { return false; }
 }
 
 function vText(text, cx, y0, fontSize, color, pitchRatio) {
@@ -192,52 +211,14 @@ templateImg.src = TEMPLATE_SRC;
 document.querySelectorAll('input').forEach(el => el.addEventListener('input', draw));
 document.getElementById('photo').addEventListener('change', e => {
   const f = e.target.files[0];
-  if (!f) { photoImg = null; photoOrig = null; photoCutout = false; document.getElementById('photoTools').style.display = 'none'; draw(); return; }
+  if (!f) { photoImg = null; photoCutout = false; document.getElementById('photoTools').style.display = 'none'; draw(); return; }
   const r = new FileReader();
   r.onload = () => {
     const img = new Image();
-    img.onload = () => { photoImg = img; photoOrig = img; photoCutout = false; document.getElementById('photoTools').style.display = 'block'; document.getElementById('restoreBtn').style.display = 'none'; document.getElementById('cutoutStatus').textContent = ''; resetPhoto(); draw(); };
+    img.onload = () => { photoImg = img; photoCutout = hasTransparency(img); document.getElementById('photoTools').style.display = 'block'; resetPhoto(); draw(); };
     img.src = r.result;
   };
   r.readAsDataURL(f);
-});
-
-/* ---------- background removal (MediaPipe Selfie Segmentation, loaded on demand) ---------- */
-function loadScript(src) { return new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
-document.getElementById('cutoutBtn').addEventListener('click', async () => {
-  const st = document.getElementById('cutoutStatus');
-  if (!photoOrig) return;
-  st.textContent = '切り抜き中です…（最初の1回は読み込みに少し時間がかかります）';
-  try {
-    if (!window.SelfieSegmentation) await loadScript('https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/selfie_segmentation.js');
-    const seg = new SelfieSegmentation({ locateFile: (f) => 'https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/' + f });
-    seg.setOptions({ modelSelection: 0 });
-    const result = await new Promise((resolve, reject) => { seg.onResults(resolve); seg.send({ image: photoOrig }).catch(reject); });
-    const w = photoOrig.naturalWidth || photoOrig.width, hh = photoOrig.naturalHeight || photoOrig.height;
-    const cnv = document.createElement('canvas'); cnv.width = w; cnv.height = hh;
-    const c2 = cnv.getContext('2d');
-    c2.drawImage(result.segmentationMask, 0, 0, w, hh);
-    c2.globalCompositeOperation = 'source-in';
-    c2.globalAlpha = 1;
-    c2.drawImage(photoOrig, 0, 0, w, hh);
-    // sanity check: corners should be transparent if the mask worked
-    const px = c2.getImageData(0, 0, w, hh).data;
-    const corners = [3, (w - 1) * 4 + 3, (hh - 1) * w * 4 + 3, ((hh - 1) * w + (w - 1)) * 4 + 3];
-    const opaqueCorners = corners.filter(i => px[i] > 250).length;
-    photoImg = cnv; photoCutout = true; resetPhoto(); draw();
-    document.getElementById('restoreBtn').style.display = '';
-    st.textContent = opaqueCorners >= 3
-      ? '切り抜いたつもりですが、背景が残っているかもしれません。写真によってはうまく切り抜けないことがあります。'
-      : '切り抜きました。位置と大きさを調整してください。';
-  } catch (e) {
-    st.textContent = '切り抜きできませんでした。通信環境を確認してもう一度お試しください（通常の写真のままでも使えます）。';
-  }
-});
-document.getElementById('restoreBtn').addEventListener('click', () => {
-  if (!photoOrig) return;
-  photoImg = photoOrig; photoCutout = false; resetPhoto(); draw();
-  document.getElementById('restoreBtn').style.display = 'none';
-  document.getElementById('cutoutStatus').textContent = '';
 });
 
 /* ---------- save: PC/Android = download, iPhone/iPad = share sheet -> long-press overlay ---------- */
