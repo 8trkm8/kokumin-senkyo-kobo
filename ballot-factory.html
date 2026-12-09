@@ -86,6 +86,12 @@ function photoGeom() {
 function clampPhoto() {
   if (!photoImg) return;
   const { dw, dh } = photoGeom();
+  if (photoCutout) {
+    // cutouts may slide mostly out of the frame (the template shows through the gaps)
+    photoState.dx = Math.min(PHOTO_R.w - 60, Math.max(-(dw - 60), photoState.dx));
+    photoState.dy = Math.min(PHOTO_R.h - 40, Math.max(-(dh - 40), photoState.dy));
+    return;
+  }
   const loX = Math.min(0, PHOTO_R.w - dw), hiX = Math.max(0, PHOTO_R.w - dw);
   const loY = Math.min(0, PHOTO_R.h - dh), hiY = Math.max(0, PHOTO_R.h - dh);
   photoState.dx = Math.min(hiX, Math.max(loX, photoState.dx));
