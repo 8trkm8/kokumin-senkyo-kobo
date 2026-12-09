@@ -38,12 +38,16 @@
     <label>投票日</label>
     <input type="date" id="voteDay" value="2026-03-01">
     <label>候補者写真（なくても作れます）</label>
+    <p class="note" style="margin:0 0 6px">左下のスペースは候補者の写真を入れる場所です。背景を消した「切り抜き写真」を入れると、人物がそのまま合成されて見栄えがします。写真を選んだあと、下の「背景を消す（切り抜き）」ボタンでも切り抜けます。</p>
     <input type="file" id="photo" accept="image/*">
     <div id="photoTools" style="display:none">
       <label>写真の大きさ</label>
       <input type="range" id="zoom" min="100" max="300" value="100" style="width:100%">
       <p class="note" style="margin:4px 0 0">写真はプレビューの上でドラッグして動かせます。スマホはピンチ、PCはマウスホイールでも拡大縮小できます。</p>
       <button type="button" id="resetPhoto" style="background:#666;margin-top:10px;padding:9px;font-size:14px">写真の位置をリセット</button>
+      <button type="button" id="cutoutBtn" style="margin-top:10px;padding:9px;font-size:14px">背景を消す（切り抜き）</button>
+      <button type="button" id="restoreBtn" style="display:none;background:#666;margin-top:10px;padding:9px;font-size:14px">元の写真に戻す</button>
+      <p class="note" id="cutoutStatus" style="margin:6px 0 0"></p>
     </div>
     <button id="download">PNGをダウンロード</button>
   </div>
@@ -61,24 +65,30 @@ const ctx = cv.getContext('2d');
 const templateImg = new Image();
 const PHOTO_R = { x: 0, y: 600, w: 505, h: 750 };
 let photoImg = null;
+let photoOrig = null;
+let photoCutout = false;
 let photoState = { zoom: 1, dx: 0, dy: 0 };
 function photoGeom() {
-  const cover = Math.max(PHOTO_R.w / photoImg.width, PHOTO_R.h / photoImg.height);
-  const scale = cover * photoState.zoom;
+  const fit = photoCutout
+    ? Math.min(PHOTO_R.w / photoImg.width, PHOTO_R.h / photoImg.height)
+    : Math.max(PHOTO_R.w / photoImg.width, PHOTO_R.h / photoImg.height);
+  const scale = fit * photoState.zoom;
   return { dw: photoImg.width * scale, dh: photoImg.height * scale };
 }
 function clampPhoto() {
   if (!photoImg) return;
   const { dw, dh } = photoGeom();
-  photoState.dx = Math.min(0, Math.max(PHOTO_R.w - dw, photoState.dx));
-  photoState.dy = Math.min(0, Math.max(PHOTO_R.h - dh, photoState.dy));
+  const loX = Math.min(0, PHOTO_R.w - dw), hiX = Math.max(0, PHOTO_R.w - dw);
+  const loY = Math.min(0, PHOTO_R.h - dh), hiY = Math.max(0, PHOTO_R.h - dh);
+  photoState.dx = Math.min(hiX, Math.max(loX, photoState.dx));
+  photoState.dy = Math.min(hiY, Math.max(loY, photoState.dy));
 }
 function resetPhoto() {
   if (!photoImg) return;
   photoState = { zoom: 1, dx: 0, dy: 0 };
-  const { dw } = photoGeom();
+  const { dw, dh } = photoGeom();
   photoState.dx = (PHOTO_R.w - dw) / 2;
-  photoState.dy = 0;
+  photoState.dy = photoCutout ? (PHOTO_R.h - dh) : 0;
   clampPhoto();
   const z = document.getElementById('zoom'); if (z) z.value = 100;
 }
@@ -182,14 +192,52 @@ templateImg.src = TEMPLATE_SRC;
 document.querySelectorAll('input').forEach(el => el.addEventListener('input', draw));
 document.getElementById('photo').addEventListener('change', e => {
   const f = e.target.files[0];
-  if (!f) { photoImg = null; document.getElementById('photoTools').style.display = 'none'; draw(); return; }
+  if (!f) { photoImg = null; photoOrig = null; photoCutout = false; document.getElementById('photoTools').style.display = 'none'; draw(); return; }
   const r = new FileReader();
   r.onload = () => {
     const img = new Image();
-    img.onload = () => { photoImg = img; document.getElementById('photoTools').style.display = 'block'; resetPhoto(); draw(); };
+    img.onload = () => { photoImg = img; photoOrig = img; photoCutout = false; document.getElementById('photoTools').style.display = 'block'; document.getElementById('restoreBtn').style.display = 'none'; document.getElementById('cutoutStatus').textContent = ''; resetPhoto(); draw(); };
     img.src = r.result;
   };
   r.readAsDataURL(f);
+});
+
+/* ---------- background removal (MediaPipe Selfie Segmentation, loaded on demand) ---------- */
+function loadScript(src) { return new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
+document.getElementById('cutoutBtn').addEventListener('click', async () => {
+  const st = document.getElementById('cutoutStatus');
+  if (!photoOrig) return;
+  st.textContent = '切り抜き中です…（最初の1回は読み込みに少し時間がかかります）';
+  try {
+    if (!window.SelfieSegmentation) await loadScript('https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/selfie_segmentation.js');
+    const seg = new SelfieSegmentation({ locateFile: (f) => 'https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/' + f });
+    seg.setOptions({ modelSelection: 0 });
+    const result = await new Promise((resolve, reject) => { seg.onResults(resolve); seg.send({ image: photoOrig }).catch(reject); });
+    const w = photoOrig.naturalWidth || photoOrig.width, hh = photoOrig.naturalHeight || photoOrig.height;
+    const cnv = document.createElement('canvas'); cnv.width = w; cnv.height = hh;
+    const c2 = cnv.getContext('2d');
+    c2.drawImage(result.segmentationMask, 0, 0, w, hh);
+    c2.globalCompositeOperation = 'source-in';
+    c2.globalAlpha = 1;
+    c2.drawImage(photoOrig, 0, 0, w, hh);
+    // sanity check: corners should be transparent if the mask worked
+    const px = c2.getImageData(0, 0, w, hh).data;
+    const corners = [3, (w - 1) * 4 + 3, (hh - 1) * w * 4 + 3, ((hh - 1) * w + (w - 1)) * 4 + 3];
+    const opaqueCorners = corners.filter(i => px[i] > 250).length;
+    photoImg = cnv; photoCutout = true; resetPhoto(); draw();
+    document.getElementById('restoreBtn').style.display = '';
+    st.textContent = opaqueCorners >= 3
+      ? '切り抜いたつもりですが、背景が残っているかもしれません。写真によってはうまく切り抜けないことがあります。'
+      : '切り抜きました。位置と大きさを調整してください。';
+  } catch (e) {
+    st.textContent = '切り抜きできませんでした。通信環境を確認してもう一度お試しください（通常の写真のままでも使えます）。';
+  }
+});
+document.getElementById('restoreBtn').addEventListener('click', () => {
+  if (!photoOrig) return;
+  photoImg = photoOrig; photoCutout = false; resetPhoto(); draw();
+  document.getElementById('restoreBtn').style.display = 'none';
+  document.getElementById('cutoutStatus').textContent = '';
 });
 
 /* ---------- save: PC/Android = download, iPhone/iPad = share sheet -> long-press overlay ---------- */
