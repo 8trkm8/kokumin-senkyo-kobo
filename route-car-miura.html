@@ -95,6 +95,20 @@
   ol.route li .star { color:#d99a00; }
   .livecontrols { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
   .livecontrols select { width:auto; }
+  .seekwrap { background:#fff; border-radius:14px; padding:8px 14px 6px; box-shadow:0 1px 4px rgba(0,0,0,.09); }
+  .seekhead { display:flex; align-items:baseline; gap:8px; }
+  .seekhead .stitle { font-size:12px; font-weight:bold; color:#043E80; letter-spacing:.1em; }
+  .seekhead .sstatus { margin-left:auto; font-size:14px; font-weight:bold; color:#10283f; font-variant-numeric:tabular-nums; }
+  .seekhead .sstatus .sstate { font-size:12.5px; font-weight:normal; color:#40566b; margin-left:6px; }
+  .seekwrap input[type=range] { width:100%; height:36px; margin:0; accent-color:#1c7a2e; cursor:pointer; }
+  .seekzone { position:relative; height:6px; background:#e3ebf3; border-radius:99px; margin:-4px 2px 0; }
+  .seekzone i { position:absolute; top:0; height:100%; background:#F5B500; border-radius:99px; }
+  .seekticks { position:relative; height:20px; margin:1px 2px 0; }
+  .seekticks span { position:absolute; transform:translateX(-50%); font-size:10.5px; color:#5a6a7a; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .seekticks span::before { content:""; position:absolute; left:50%; top:-4px; width:1px; height:4px; background:#b9c6d4; }
+  .seekticks span.edge-l { transform:none; }
+  .seekticks span.edge-r { transform:translateX(-100%); }
+  .b-break { background:#fff3cf; color:#7a5b00; }
   .modeToggle { display:flex; gap:8px; }
   .modeToggle button { flex:1; background:#fff; color:#043E80; outline:1.5px solid #b9c6d4; padding:10px 8px; font-size:14px; }
   .modeToggle button.active { background:#1c7a2e; color:#fff; outline-color:#1c7a2e; }
@@ -234,6 +248,12 @@
     <h2>今日の順路 <span class="prog" id="progText"></span></h2>
     <div class="bar"><i id="progBar"></i></div>
     <ol class="route" id="routeList"></ol>
+  </section>
+  <section class="seekwrap simOnly" id="seekWrap" aria-label="シミュレーションの時刻シーク">
+    <div class="seekhead"><span class="stitle">時刻</span><span class="sstatus" id="seekStatus">—</span></div>
+    <input type="range" id="seekBar" min="480" max="1200" step="1" value="480" aria-label="シミュレーション時刻（ドラッグで移動）">
+    <div class="seekzone" id="seekZone"><i id="seekBreak" style="display:none"></i></div>
+    <div class="seekticks" id="seekTicks"></div>
   </section>
   <div class="livecontrols">
     <button id="playBtn" class="simOnly">⏸ 一時停止</button>
@@ -1156,7 +1176,7 @@ function plan(){
 }
 
 /* ---------- 走行中画面 ---------- */
-const sim = {active:false, playing:false, dist:0, total:0, pts:[], cum:[], arrivals:[], order:[], priSet:new Set(), lastTs:null, speedMult:1};
+const sim = {active:false, playing:false, dist:0, total:0, pts:[], cum:[], arrivals:[], order:[], priSet:new Set(), lastTs:null, speedMult:1, time:0, timeline:null, seeking:false, wasPlaying:false};
 function buildSim(){
   const {order, priSet, legs, stops} = currentPlan;
   sim.order=order; sim.priSet=priSet; sim.planRef=currentPlan;
@@ -1187,6 +1207,101 @@ function buildSim(){
       +(t.child.length?" "+childMark(t):"")+(t.hosp.length?" 🏥":"")+(t.dense?" 🏙":"");
     list.appendChild(li);
   });
+  buildTimeline(legCum, firstStopIdx);
+  setupSeekBar();
+  sim.time=sim.timeline.start;
+  sim.dist=0;
+}
+/* 時刻表（移動・滞在・休憩）と整合する実時刻⇔位置の対応表 */
+function buildTimeline(legCum, firstStopIdx){
+  const st=currentPlan.settings, sch=currentPlan.sch, order=sim.order;
+  const segs=[]; let w=0; // w=休憩を除いた作業分
+  order.forEach((t,i)=>{
+    const travel=sch.rows[i]?sch.rows[i].travel:0;
+    if(travel>0.01){
+      const d1=sim.arrivals[i];
+      const d0=i===0 ? (firstStopIdx?0:d1) : sim.arrivals[i-1];
+      segs.push({kind:"travel", w0:w, w1:w+travel, d0, d1, idx:i}); w+=travel;
+    }
+    const dwell=sch.rows[i]?sch.rows[i].dwell:0;
+    segs.push({kind:"dwell", w0:w, w1:w+dwell, d0:sim.arrivals[i], d1:sim.arrivals[i], idx:i}); w+=dwell;
+  });
+  const lastD=order.length?sim.arrivals[order.length-1]:0;
+  const returnDist=sim.total-lastD;
+  if(returnDist>1){
+    const rt=returnDist/200; // 道路距離÷時速12km（分）
+    segs.push({kind:"return", w0:w, w1:w+rt, d0:lastD, d1:sim.total, idx:-1}); w+=rt;
+  }
+  const breakInside = st.breakLen>0 && st.breakStart>st.start && st.breakStart<st.start+w;
+  const finish = st.start + w + (breakInside?st.breakLen:0);
+  sim.timeline={segs, workTotal:w, start:st.start,
+    end:Math.max(st.end, Math.ceil(finish)), finish,
+    breakStart:st.breakStart, breakLen:breakInside?st.breakLen:0};
+}
+function workAtClock(clock){
+  const tl=sim.timeline;
+  if(tl.breakLen>0 && clock>=tl.breakStart+tl.breakLen) return clock-tl.start-tl.breakLen;
+  return clock-tl.start;
+}
+function clockAtWork(w){
+  const tl=sim.timeline;
+  const breakW=tl.breakStart-tl.start;
+  return tl.start + w + (tl.breakLen>0 && w>breakW ? tl.breakLen : 0);
+}
+function stateAtTime(clock){
+  const tl=sim.timeline;
+  if(!tl) return {dist:0, kind:"before", idx:-1};
+  if(tl.breakLen>0 && clock>=tl.breakStart && clock<tl.breakStart+tl.breakLen){
+    const s=stateAtWork(tl.breakStart-tl.start);
+    return {dist:s.dist, kind:"break", idx:s.idx};
+  }
+  return stateAtWork(workAtClock(clock));
+}
+function stateAtWork(w){
+  const tl=sim.timeline;
+  if(w<=0) return {dist:0, kind:tl.segs.length?tl.segs[0].kind:"arrived", idx:tl.segs.length?tl.segs[0].idx:-1};
+  for(const seg of tl.segs){
+    if(w<=seg.w1){
+      const f=seg.w1>seg.w0 ? (w-seg.w0)/(seg.w1-seg.w0) : 1;
+      return {dist:seg.d0+(seg.d1-seg.d0)*f, kind:seg.kind, idx:seg.idx};
+    }
+  }
+  return {dist:sim.total, kind:"arrived", idx:-1};
+}
+function timeAtDist(d){
+  const tl=sim.timeline;
+  if(!tl || d<=0) return tl?tl.start:0;
+  if(d>=sim.total) return tl.finish;
+  for(const seg of tl.segs){
+    if(seg.d1>=d && seg.d1>seg.d0){
+      const f=(d-seg.d0)/(seg.d1-seg.d0);
+      return clockAtWork(seg.w0+(seg.w1-seg.w0)*f);
+    }
+  }
+  return tl.finish;
+}
+function setupSeekBar(){
+  const tl=sim.timeline, bar=$("seekBar");
+  bar.min=tl.start; bar.max=tl.end; bar.step=1; bar.value=tl.start;
+  const span=tl.end-tl.start;
+  const pct=m=>((m-tl.start)/span*100);
+  const bk=$("seekBreak");
+  if(tl.breakLen>0){
+    bk.style.display="block";
+    bk.style.left=pct(tl.breakStart)+"%";
+    bk.style.width=(tl.breakLen/span*100)+"%";
+    bk.title="休憩 "+fmt(tl.breakStart)+"〜"+fmt(tl.breakStart+tl.breakLen);
+  } else bk.style.display="none";
+  const ticks=$("seekTicks"); ticks.innerHTML="";
+  const addTick=(min,label,cls)=>{
+    const sp=document.createElement("span");
+    if(cls) sp.className=cls;
+    sp.style.left=pct(min)+"%"; sp.textContent=label;
+    ticks.appendChild(sp);
+  };
+  if(tl.start%60!==0) addTick(tl.start, fmt(tl.start), "edge-l");
+  for(let h=Math.ceil(tl.start/60); h*60<=tl.end; h++) addTick(h*60, h+"時", h*60===tl.start?"edge-l":(h*60===tl.end?"edge-r":""));
+  if(tl.end%60!==0) addTick(tl.end, fmt(tl.end), "edge-r");
 }
 function posAt(dist){
   dist=Math.max(0,Math.min(sim.total,dist));
@@ -1213,6 +1328,7 @@ function renderLiveAt(pos, ctx){
   const badges=[];
   if(cur.dense) badges.push('<span class="badge b-dense">🏙 人口集中エリア</span>');
   if(sim.priSet.has(cur.name)) badges.push('<span class="badge b-pri">★ 重点地域</span>');
+  if(ctx.breakLabel) badges.push('<span class="badge b-break">☕ '+ctx.breakLabel+'</span>');
   if(ctx.outside) badges.push('<span class="badge b-hosp">美浦村域の外の可能性</span>');
   if(ctx.nextTown) badges.push('<span class="badge b-next">次は '+ctx.nextTown.name+' まで約<b>'+Math.round(ctx.nextDistM)+'</b>m</span>');
   $("badges").innerHTML=badges.join("");
@@ -1236,15 +1352,29 @@ function renderLiveAt(pos, ctx){
   return {cur, curD, fac, facD, alertOn, doneCount};
 }
 function renderLive(){
+  const tl=sim.timeline;
+  const stt=tl?stateAtTime(sim.time):{dist:sim.dist,kind:"travel",idx:-1};
+  sim.dist=stt.dist;
   const pos=posAt(sim.dist);
   const passedIndices=new Set(sim.order.map((t,i)=>i).filter(i=>sim.arrivals[i]<=sim.dist+30));
   const nextIdx=sim.order.findIndex((t,i)=> sim.arrivals[i] > sim.dist+260);
+  const stateLabel = stt.kind==="break" ? "休憩中"
+    : stt.kind==="dwell" && sim.order[stt.idx] ? sim.order[stt.idx].name+"に滞在中"
+    : stt.kind==="travel" && sim.order[stt.idx] ? sim.order[stt.idx].name+"へ移動中"
+    : stt.kind==="return" ? "到着地点へ移動中"
+    : stt.kind==="arrived" ? "到着済み" : "";
   const r=renderLiveAt(pos,{passedIndices,
+    breakLabel: stt.kind==="break" ? "休憩中（"+fmt(tl.breakStart)+"〜"+fmt(tl.breakStart+tl.breakLen)+"）" : null,
     nextTown: nextIdx>=0? sim.order[nextIdx] : null,
     nextDistM: nextIdx>=0? Math.max(0,sim.arrivals[nextIdx]-sim.dist) : 0,
     progressFrac: sim.total? sim.dist/sim.total : 0,
     mapOpts:{uptoDist:sim.dist}});
+  if(tl){
+    $("seekStatus").innerHTML=fmt(sim.time)+'<span class="sstate">'+stateLabel+'</span>';
+    if(!sim.seeking) $("seekBar").value=Math.round(sim.time);
+  }
   window.__simState={dist:Math.round(sim.dist), total:Math.round(sim.total), town:r.cur.name,
+    time:Math.round(sim.time), timeLabel:fmt(sim.time), state:stt.kind, stateLabel,
     dense:r.cur.dense, priority:sim.priSet.has(r.cur.name), alert:r.alertOn,
     facility:r.alertOn?r.fac.name:null, facilityKind:r.alertOn?r.fac.kind:null,
     facilityDistM:Math.round(r.facD), done:r.doneCount, routeTowns:sim.order.length};
@@ -1326,9 +1456,11 @@ function tick(ts){
   if(!sim.active || liveMode!=="sim") return;
   if(sim.lastTs==null) sim.lastTs=ts;
   const dt=Math.min(0.1,(ts-sim.lastTs)/1000); sim.lastTs=ts;
-  if(sim.playing){
-    sim.dist += (sim.total/90)*sim.speedMult*dt;   // 1倍で約90秒で1周
-    if(sim.dist>=sim.total){ sim.dist=sim.total; sim.playing=false; $("playBtn").textContent="▶ もう一度"; }
+  if(sim.playing && !sim.seeking && sim.timeline){
+    const tl=sim.timeline;
+    // 1倍で出発〜到着が約90秒（休憩・滞在も実時刻どおり進む）
+    sim.time += ((tl.finish-tl.start)/90)*sim.speedMult*dt;
+    if(sim.time>=tl.finish){ sim.time=tl.finish; sim.playing=false; $("playBtn").textContent="▶ もう一度"; }
     renderLive();
   } else {
     renderLive();
@@ -1354,7 +1486,7 @@ function goLive(restart){
   showScreen("live");
   if(liveMode==="gps"){ sim.active=false; sim.playing=false; startGps(); renderLiveGps(); return; }
   sim.active=true; sim.lastTs=null;
-  if(restart){ sim.playing=true; $("playBtn").textContent="⏸ 一時停止"; }
+  if(restart){ if(sim.timeline) sim.time=sim.timeline.start; sim.playing=true; $("playBtn").textContent="⏸ 一時停止"; }
   renderLive();
   requestAnimationFrame(tick);
 }
@@ -1370,17 +1502,40 @@ document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",
   else { showScreen("plan"); drawPlanMap(); }
 }));
 $("playBtn").addEventListener("click",()=>{
-  if(sim.dist>=sim.total) sim.dist=0;
+  if(sim.timeline && sim.time>=sim.timeline.finish) sim.time=sim.timeline.start;
   sim.playing=!sim.playing;
   $("playBtn").textContent=sim.playing?"⏸ 一時停止":"▶ 再開";
   renderLive();
 });
 $("restartBtn").addEventListener("click",()=>{
-  sim.dist=0; sim.playing=true; $("playBtn").textContent="⏸ 一時停止"; renderLive();
+  if(sim.timeline) sim.time=sim.timeline.start;
+  sim.playing=true; $("playBtn").textContent="⏸ 一時停止"; renderLive();
+});
+/* シークバー：ドラッグ中は再生を止め、離したら元の状態に戻す */
+$("seekBar").addEventListener("pointerdown",()=>{
+  sim.seeking=true; sim.wasPlaying=sim.playing;
+});
+$("seekBar").addEventListener("input",e=>{
+  if(!sim.seeking){ sim.seeking=true; sim.wasPlaying=sim.playing; }
+  sim.time=Number(e.target.value);
+  renderLive();
+});
+$("seekBar").addEventListener("change",e=>{
+  sim.time=Number(e.target.value);
+  sim.seeking=false;
+  if(sim.timeline && sim.time>=sim.timeline.finish){
+    sim.playing=false; $("playBtn").textContent="▶ もう一度";
+  } else {
+    sim.playing=sim.wasPlaying;
+    $("playBtn").textContent=sim.playing?"⏸ 一時停止":"▶ 再開";
+  }
+  sim.lastTs=null;
+  renderLive();
 });
 $("speedSel").addEventListener("change",e=>{ sim.speedMult=Number(e.target.value)||1; });
 // 検証用フック
-window.__simSeek=d=>{ sim.dist=d; sim.playing=false; $("playBtn").textContent="▶ 再開"; renderLive(); return window.__simState; };
+window.__simSeek=d=>{ sim.time=timeAtDist(d); sim.playing=false; $("playBtn").textContent="▶ 再開"; renderLive(); return window.__simState; };
+window.__simSeekTime=m=>{ sim.time=m; sim.playing=false; $("playBtn").textContent="▶ 再開"; renderLive(); return window.__simState; };
 window.__findAlertDist=(from)=>{
   for(let d=from||0;d<=sim.total;d+=10){
     const {facD}=nearestFacility(posAt(d));
