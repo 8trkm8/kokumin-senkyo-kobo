@@ -25,6 +25,18 @@
   .summary { font-size:14px; line-height:1.7; }
   .summary b { color:#043E80; }
   .warn { background:#fff3f3; border:1px solid #e5a3a3; color:#8a1f1f; border-radius:8px; padding:8px 10px; font-size:13px; margin-top:8px; display:none; }
+  .refintro { font-size:13.5px; line-height:1.7; margin:0 0 8px; }
+  .refgrid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; }
+  .refday { text-align:left; background:#f7fafd; color:#1c2b3a; outline:1.5px solid #d7e0ea; padding:10px 12px; border-radius:10px; font-weight:normal; }
+  .refday:hover { outline-color:#043E80; }
+  .refday.selected { background:#fff8e1; outline:2px solid #F5B500; }
+  .refday .dtitle { font-size:15px; font-weight:bold; color:#043E80; margin-bottom:3px; }
+  .refday .daim { font-size:12.5px; line-height:1.55; }
+  .refday .dmeta { font-size:12px; color:#40566b; margin-top:5px; line-height:1.5; }
+  details.guide { background:#eef4fb; border-radius:8px; padding:9px 12px; margin-top:8px; font-size:13px; line-height:1.7; }
+  details.guide summary { cursor:pointer; font-weight:bold; color:#043E80; }
+  details.guide ul { margin:6px 0 2px; padding-left:20px; }
+  @media (max-width:760px){ .refgrid{grid-template-columns:1fr;} }
   .mapviewport { position:relative; border-radius:8px; overflow:hidden; background:#eaf2f8; }
   canvas.planmap { width:100%; height:auto; aspect-ratio:1600/1062; display:block; background:#eaf2f8; border-radius:8px; touch-action:none; cursor:grab; }
   canvas.planmap:active, canvas.livemap:active { cursor:grabbing; }
@@ -130,12 +142,36 @@
       <div><label>選挙期間（日）</label><input type="number" id="days" value="5" min="1" max="30"></div>
       <div><label>今日は何日目</label><input type="number" id="day" value="1" min="1" max="30"></div>
     </div>
+    <div class="row2">
+      <div><label>出発地点（町）</label><select id="startTown"></select></div>
+      <div><label>終了地点（町）</label><select id="endTown"></select></div>
+    </div>
+    <p class="note">出発・終了地点は事務所のある町などを選べます。同じ町を選ぶと、そこへ戻る周回プランになります。</p>
     <label>重点地域（毎日回る町）<span id="priCount" style="color:#043E80;font-weight:bold"></span></label>
     <input type="search" id="townSearch" placeholder="町名で検索">
     <div id="townList"></div>
     <p class="note">重点地域は毎日、その他の町は選挙期間の日数で分担して、期間内に全町を回る割り振りにします。同じ町が毎日同じ時間帯にならないよう、日ごとに開始位置をずらします。順路は右折を避ける左回り（反時計回り）寄りにし、人口集中地区（DID）の町は日中10:00〜16:00に寄せます。学校・園・保育所の時間帯回避を優先します。移動距離と順路線は、道路データを使って端末の中で計算します。</p>
   </div>
   <div class="output">
+    <div class="card">
+      <h2 id="referenceTitle">参考プラン</h2>
+      <p class="refintro" id="referenceIntro">選挙期間分の参考プランを計算しています…</p>
+      <details class="guide">
+        <summary>この参考プランの考え方（初めての選対向け）</summary>
+        <ul>
+          <li><b>重点地域は毎日</b>回ります。支持の厚い町や人口の多い町を重点に置くのが基本です。</li>
+          <li>その他の町は<b>選挙期間の日数で分担</b>し、期間内に全町を回る割り振りにします。</li>
+          <li><b>密集地（🏙）は日中</b>10:00〜16:00に寄せ、人が集まる時間帯に連呼が届くようにします。</li>
+          <li><b>学校・幼稚園・保育所のある町</b>は、子供がいる平日8:30〜15:30を避けます。避けきれない町は「時間帯注意」と表示するので、音量を落としてください。</li>
+          <li>同じ町が<b>毎日同じ時間帯</b>にならないよう、日ごとに回る順番と開始位置をずらします。</li>
+          <li>順路は右折を避ける<b>左回り（反時計回り）寄り</b>にします。</li>
+          <li>1町あたりの滞在には上限を設け、<b>余った時間は重点地域の再訪</b>に回します。</li>
+          <li>そのまま回っても、重点地域・出発／終了地点・時刻・日数を変えてアレンジしても構いません。変えるとその場で作り直します。</li>
+        </ul>
+      </details>
+      <div class="refgrid" id="referenceDays"></div>
+      <p class="note">各日のカードを押すと、その日の地図と時刻の目安を下に表示します。</p>
+    </div>
     <div class="card">
       <h2 id="planTitle">今日のプラン</h2>
       <div class="summary" id="summary"></div>
@@ -271,6 +307,7 @@ const SAMPLE_PRI = ["受領", "木原", "大谷", "土浦"];
 const CHILD_FROM = 8*60+30, CHILD_TO = 15*60+30;
 const DENSE_FROM = 10*60, DENSE_TO = 16*60;
 const ALERT_M = 350;
+const DWELL_CAP = 38; // 1町あたり滞在の上限（分、地域の町粒度で設定）。余りは重点地域の再訪へ回す
 const $ = id => document.getElementById(id);
 const byName = Object.fromEntries(TOWNS.map(t=>[t.name,t]));
 const NURSERY_TYPES = ["保育所","小規模保育","事業所内保育","認可外保育施設"];
@@ -385,6 +422,16 @@ function roadMatrix(towns){
   }));
   return m;
 }
+const townIndex = new Map(TOWNS.map((t,i)=>[t.name,i]));
+let allDistCache = null, allDistMs = 0;
+function allDist(){
+  if(allDistCache) return allDistCache;
+  const t0=performance.now();
+  allDistCache = roadMatrix(TOWNS);
+  allDistMs = Math.round(performance.now()-t0);
+  return allDistCache;
+}
+function roadKm(a,b){ return allDist()[townIndex.get(a.name)][townIndex.get(b.name)]; }
 // 順路の各区間の道路形状（座標列）
 function legGeometries(order){
   const legs=[];
@@ -420,8 +467,22 @@ $("townSearch").addEventListener("input",e=>{
   listEl.querySelectorAll("label").forEach(l=>{ l.style.display = (!q || l.dataset.name.includes(q)) ? "" : "none"; });
 });
 ["startT","endT","breakT","breakLen","days","day"].forEach(id=>$(id).addEventListener("change",plan));
+(function populateStartEnd(){
+  const sorted=TOWNS.slice().sort((a,b)=>a.name.localeCompare(b.name,"ja"));
+  const def=(SAMPLE_PRI.find(n=>byName[n]) || sorted[0].name);
+  for(const id of ["startTown","endTown"]){
+    const sel=$(id);
+    sorted.forEach(t=>{
+      const o=document.createElement("option");
+      o.value=t.name; o.textContent=t.name;
+      sel.appendChild(o);
+    });
+    sel.value=def;
+    sel.addEventListener("change",plan);
+  }
+})();
 
-function partition(others, days){
+function partition(others, days, pri, startTown, endTown){
   if(!others.length) return Array.from({length:days},()=>[]);
   const rest=others.slice();
   let cur=rest.reduce((a,b)=> b.lng<a.lng?b:a);
@@ -431,9 +492,43 @@ function partition(others, days){
     if(!rest.length) break;
     cur=rest.reduce((a,b)=> hav(chain[chain.length-1],b)<hav(chain[chain.length-1],a)?b:a);
   }
-  const groups=[]; const base=Math.floor(chain.length/days), rem=chain.length%days;
-  let i=0;
-  for(let d=0;d<days;d++){ const n=base+(d<rem?1:0); groups.push(chain.slice(i,i+n)); i+=n; }
+  // 近い町同士の連なり（chain）を日数分に切り分け、各日の推定負荷
+  // （滞在上限×町数＋推定移動時間）と町数が均等になる切り方をDPで選ぶ
+  const n=chain.length;
+  const pref=[0];
+  for(let k=1;k<n;k++) pref[k]=pref[k-1]+hav(chain[k-1],chain[k]);
+  const load=(i,j)=>{ // chain[i..j) を1日分とした推定負荷（分）
+    const km=(j>i+1?pref[j-1]-pref[i]:0)
+      + (startTown&&j>i?hav(startTown,chain[i]):0)
+      + (endTown&&j>i?hav(chain[j-1],endTown):0);
+    return ((pri?pri.length:0)+(j-i))*DWELL_CAP + km/12*60;
+  };
+  const totalLoad=load(0,n) + (days-1)*(pri?pri.length:0)*DWELL_CAP;
+  const target=totalLoad/days, avgCount=n/days;
+  const minSize = n>=days ? 1 : 0;
+  const INF=Infinity;
+  const dp=Array.from({length:days+1},()=>new Array(n+1).fill(INF));
+  const cut=Array.from({length:days+1},()=>new Array(n+1).fill(-1));
+  dp[0][0]=0;
+  for(let d=1;d<=days;d++){
+    for(let j=0;j<=n;j++){
+      for(let i=0;i<=j;i++){
+        if(dp[d-1][i]===INF) continue;
+        if(j-i<minSize && !(d===days&&j===n&&n<days)) continue;
+        if(d<days && n-j < (days-d)*minSize) continue;
+        const dev=(load(i,j)-target)/60;
+        const cdev=(j-i)-avgCount;
+        const cost=dp[d-1][i] + dev*dev + cdev*cdev*0.5;
+        if(cost<dp[d][j]){ dp[d][j]=cost; cut[d][j]=i; }
+      }
+    }
+  }
+  const groups=[]; let j=n;
+  for(let d=days;d>=1;d--){
+    const i=cut[d][j]>=0?cut[d][j]:0;
+    groups.unshift(chain.slice(i,j));
+    j=i;
+  }
   return groups;
 }
 function orderDay(towns, day){
@@ -451,32 +546,52 @@ function orderDay(towns, day){
   }
   return out;
 }
-function schedule(order, idx, dist, start, end, breakStart, breakLen){
-  const travelMin=[], travelKm=[];
-  for(let i=0;i<order.length;i++){
-    if(i===0){ travelMin.push(0); travelKm.push(0); }
-    else { const km=dist[idx.get(order[i-1])][idx.get(order[i])]; travelKm.push(km); travelMin.push(km/12*60); }
-  }
-  const avail=(end-start)-breakLen;
-  const travelTotal=travelMin.reduce((s,v)=>s+v,0);
-  let dwell=(avail-travelTotal)/order.length;
+function routeStops(order, st){
+  const stops=[];
+  if(st.startTown && (!order.length || order[0].name!==st.startTown.name)) stops.push(st.startTown);
+  stops.push(...order);
+  if(st.endTown && (!order.length || order[order.length-1].name!==st.endTown.name)) stops.push(st.endTown);
+  return stops;
+}
+function schedule(order, st, dwellMode){
+  // dwellMode: "fill"=枠いっぱい均等滞在 / "cap"=滞在上限あり（余りは再訪・余裕時間）
+  const stops=routeStops(order, st);
+  const legKm=[];
+  for(let i=1;i<stops.length;i++) legKm.push(roadKm(stops[i-1],stops[i]));
+  const travelKmTotal=legKm.reduce((a,v)=>a+v,0);
+  const travelMinTotal=travelKmTotal/12*60;
+  const avail=(st.end-st.start)-st.breakLen;
+  let dwell=order.length?(avail-travelMinTotal)/order.length:0;
+  if(dwellMode==="cap") dwell=Math.min(DWELL_CAP,dwell);
   let overflow=false;
-  if(dwell<3){ dwell=3; overflow=true; }
+  if(order.length && dwell<3){ dwell=3; overflow=true; }
   const addWork=(t,mins)=>{
     let e=t+mins;
-    if(breakLen>0 && t<breakStart+breakLen && e>breakStart) e+=breakLen;
+    if(st.breakLen>0 && t<st.breakStart+st.breakLen && e>st.breakStart) e+=st.breakLen;
     return e;
   };
-  const rows=[]; let cursor=start, breakRowIndex=-1;
+  // 各訪問（orderの各要素）への到着時刻。stops上の位置から逆算する
+  const firstStopIdx = (st.startTown && order.length && order[0].name!==st.startTown.name) ? 1 : 0;
+  const rows=[]; let cursor=st.start, breakRowIndex=-1;
+  const seenCount=new Map();
   for(let i=0;i<order.length;i++){
-    const arrive=addWork(cursor,travelMin[i]);
-    if(breakLen>0 && breakRowIndex<0 && arrive>=breakStart+breakLen) breakRowIndex=rows.length;
-    rows.push({town:order[i], arrive, dwell, travel:travelMin[i]});
+    const legIdx=firstStopIdx+i-1; // この訪問へ入る区間（-1なら出発地点そのもの）
+    const travel=legIdx>=0?legKm[legIdx]/12*60:0;
+    const arrive=addWork(cursor,travel);
+    if(st.breakLen>0 && breakRowIndex<0 && arrive>=st.breakStart+st.breakLen) breakRowIndex=rows.length;
+    const cnt=(seenCount.get(order[i].name)||0)+1;
+    seenCount.set(order[i].name,cnt);
+    rows.push({town:order[i], arrive, dwell, travel, revisit:cnt>1});
     cursor=addWork(arrive,dwell);
   }
-  if(breakLen>0 && breakRowIndex<0) breakRowIndex=rows.length;
-  if(cursor>end+1) overflow=true;
-  return {rows, breakRowIndex, overflow, travelKm:travelKm.reduce((s,v)=>s+v,0), dwell, finish:cursor};
+  const returnLegIdx=legKm.length-1;
+  const hasReturn = st.endTown && order.length && order[order.length-1].name!==st.endTown.name;
+  const finish=hasReturn?addWork(cursor,legKm[returnLegIdx]/12*60):cursor;
+  if(st.breakLen>0 && breakRowIndex<0) breakRowIndex=rows.length;
+  if(finish>st.end+1) overflow=true;
+  const surplus=Math.max(0, avail-travelMinTotal-dwell*order.length);
+  return {rows, breakRowIndex, overflow, travelKm:travelKmTotal, dwell, finish, surplus,
+          revisitCount:rows.filter(r=>r.revisit).length};
 }
 function signedArea(order){
   if(order.length<2) return 0;
@@ -491,61 +606,231 @@ function signedArea(order){
   }
   return area/2;
 }
-function optimizeOrder(order, idx, dist, start, end, breakStart, breakLen){
-  let ord = signedArea(order) >= 0 ? order.slice() : order.slice().reverse();
-  const finish = o=>{
-    const sch=schedule(o,idx,dist,start,end,breakStart,breakLen);
-    return {order:o, sch,
-      ng:sch.rows.filter(r=>r.town.child.length && r.arrive>=CHILD_FROM && r.arrive<CHILD_TO).length,
-      denseToday:o.filter(t=>t.dense).length,
-      denseDaytime:sch.rows.filter(r=>r.town.dense && r.arrive>=DENSE_FROM && r.arrive<DENSE_TO).length,
-      area:signedArea(o)};
-  };
-  if(ord.length<2) return finish(ord);
-  const addWork=(t,mins)=>{
-    let e=t+mins;
-    if(breakLen>0 && t<breakStart+breakLen && e>breakStart) e+=breakLen;
-    return e;
-  };
-  function score(candidate){
-    let travelKm=0;
-    for(let i=1;i<candidate.length;i++) travelKm += dist[idx.get(candidate[i-1])][idx.get(candidate[i])];
-    let dwell=((end-start-breakLen)-travelKm/12*60)/candidate.length;
-    let penalty=travelKm*8;
-    if(dwell<3){ dwell=3; penalty+=500; }
-    let cursor=start;
-    candidate.forEach((t,i)=>{
-      const travel=i?dist[idx.get(candidate[i-1])][idx.get(t)]:0;
-      const arrive=addWork(cursor,travel/12*60);
-      if(t.child.length && arrive>=CHILD_FROM && arrive<CHILD_TO){
-        penalty += 10000 + Math.min(arrive-CHILD_FROM, CHILD_TO-arrive);
-      }
-      if(t.dense && !(arrive>=DENSE_FROM && arrive<DENSE_TO)){
-        const outside=arrive<DENSE_FROM ? DENSE_FROM-arrive : arrive-DENSE_TO;
-        penalty += (t.child.length ? 35 : 100) + outside/20;
-      }
-      cursor=addWork(arrive,dwell);
-    });
-    if(cursor>end+1) penalty += (cursor-end)*10;
-    const area=signedArea(candidate);
-    if(area<0) penalty += 160 + Math.min(80,-area*60000);
-    return penalty;
+function scoreOrder(order, st, dwellMode){
+  const sch=schedule(order, st, dwellMode);
+  let penalty=sch.travelKm*15;
+  if(sch.overflow) penalty+=500+(sch.finish-st.end)*10;
+  const lastArrive=new Map();
+  for(const r of sch.rows){
+    const t=r.town;
+    if(t.child.length && r.arrive>=CHILD_FROM && r.arrive<CHILD_TO){
+      penalty += 10000 + Math.min(r.arrive-CHILD_FROM, CHILD_TO-r.arrive);
+    }
+    if(t.dense && !(r.arrive>=DENSE_FROM && r.arrive<DENSE_TO)){
+      const outside=r.arrive<DENSE_FROM ? DENSE_FROM-r.arrive : r.arrive-DENSE_TO;
+      penalty += (t.child.length ? 35 : 100) + outside/20;
+    }
+    if(lastArrive.has(t.name)){
+      const gap=r.arrive-lastArrive.get(t.name);
+      if(gap<45) penalty += 100000; // 同じ町への連続・直後の再訪は不可
+      else if(gap<90) penalty += 5000+(90-gap)*20;
+      else if(gap<150) penalty += (150-gap)*3;
+    }
+    lastArrive.set(t.name,r.arrive);
   }
-  let best=score(ord);
+  const area=signedArea(order);
+  if(area<0) penalty += 160 + Math.min(80,-area*60000);
+  return penalty;
+}
+function fixedEnds(order, st){
+  return {
+    first: !!(st.startTown && order.length && order[0].name===st.startTown.name),
+    last: !!(st.endTown && st.startTown && st.endTown.name!==st.startTown.name
+             && order.length && order[order.length-1].name===st.endTown.name)
+  };
+}
+function optimizeOrder(order, st, dwellMode){
+  let ord = signedArea(order) >= 0 ? order.slice() : order.slice().reverse();
+  // 出発・終了地点が今日の町に含まれる場合は先頭・末尾に固定する
+  const fixEnds=o=>{
+    if(st.startTown){
+      const i=o.findIndex(t=>t.name===st.startTown.name);
+      if(i>0){ const [t]=o.splice(i,1); o.unshift(t); }
+    }
+    if(st.endTown && st.startTown && st.endTown.name!==st.startTown.name){
+      const i=o.findIndex(t=>t.name===st.endTown.name);
+      if(i>=0 && i<o.length-1){ const [t]=o.splice(i,1); o.push(t); }
+    }
+    return o;
+  };
+  ord=fixEnds(ord);
+  if(ord.length<2) return ord;
+  const fx=fixedEnds(ord, st);
+  const lo=fx.first?1:0, hi=fx.last?ord.length-1:ord.length;
+  let best=scoreOrder(ord, st, dwellMode);
   for(let iter=0;iter<80;iter++){
     let bestCandidate=null, bestScore=best;
-    for(let i=0;i<ord.length;i++){
-      for(let j=i+1;j<ord.length;j++){
+    for(let i=lo;i<hi;i++){
+      for(let j=i+1;j<hi;j++){
+        if(ord[i].name===ord[j].name) continue;
         const candidate=ord.slice();
         [candidate[i],candidate[j]]=[candidate[j],candidate[i]];
-        const sc=score(candidate);
+        const sc=scoreOrder(candidate, st, dwellMode);
         if(sc<bestScore-1e-9){ bestScore=sc; bestCandidate=candidate; }
       }
     }
     if(!bestCandidate) break;
     ord=bestCandidate; best=bestScore;
   }
-  return finish(ord);
+  return ord;
+}
+function addRevisits(order, st){
+  // 滞在上限で余った時間を重点地域の再訪に回す（1町あたり再訪は最大2回まで）
+  let ord=order.slice();
+  const pri=st.pri;
+  if(!pri.length) return ord;
+  const ngOf=o=>schedule(o, st, "cap").rows
+    .filter(r=>r.town.child.length && r.arrive>=CHILD_FROM && r.arrive<CHILD_TO).length;
+  for(let guard=0;guard<pri.length*2;guard++){
+    const sch=schedule(ord, st, "cap");
+    if(sch.surplus<=20) break;
+    const baseNg=ngOf(ord);
+    const counts=new Map();
+    ord.forEach(t=>counts.set(t.name,(counts.get(t.name)||0)+1));
+    const fx=fixedEnds(ord, st);
+    const lo=fx.first?1:0, hi=fx.last?ord.length-1:ord.length;
+    let best=null, bestScore=Infinity;
+    for(const t of pri){
+      const already=(counts.get(t.name)||0)-1;
+      if(already>=2) continue;
+      for(let pos=lo;pos<=hi;pos++){
+        if(pos>0 && ord[pos-1].name===t.name) continue;
+        if(pos<ord.length && ord[pos].name===t.name) continue;
+        const candidate=ord.slice();
+        candidate.splice(pos,0,t);
+        if(ngOf(candidate)>baseNg) continue; // 再訪で時間帯注意を増やさない
+        const sc=scoreOrder(candidate, st, "cap") + already*60;
+        if(sc<bestScore){ bestScore=sc; best=candidate; }
+      }
+    }
+    if(!best) break;
+    ord=optimizeOrder(best, st, "cap");
+  }
+  return ord;
+}
+function computeDayPlan(day, group, st){
+  const today=st.pri.concat(group);
+  const ordered=orderDay(today,day);
+  const uniqueOrder=optimizeOrder(ordered, st, "fill");
+  const order=addRevisits(uniqueOrder, st);
+  const sch=schedule(order, st, "cap");
+  const ngRows=sch.rows.filter(r=>r.town.child.length && r.arrive>=CHILD_FROM && r.arrive<CHILD_TO);
+  const denseUnique=[...new Set(order.filter(t=>t.dense).map(t=>t.name))];
+  const denseDaytimeUnique=new Set(sch.rows
+    .filter(r=>r.town.dense && r.arrive>=DENSE_FROM && r.arrive<DENSE_TO)
+    .map(r=>r.town.name));
+  return {day, group, order, sch,
+    ng:ngRows.length,
+    ngUnique:new Set(ngRows.map(r=>r.town.name)).size,
+    denseToday:denseUnique.length,
+    denseDaytime:denseDaytimeUnique.size,
+    area:signedArea(order),
+    uniqueCount:new Set(order.map(t=>t.name)).size,
+    revisitCount:sch.revisitCount};
+}
+function dayAim(dp, st){
+  const group=dp.group;
+  let dir="全域";
+  if(group.length){
+    const clat=TOWNS.reduce((a,t)=>a+t.lat,0)/TOWNS.length;
+    const clng=TOWNS.reduce((a,t)=>a+t.lng,0)/TOWNS.length;
+    const glat=group.reduce((a,t)=>a+t.lat,0)/group.length;
+    const glng=group.reduce((a,t)=>a+t.lng,0)/group.length;
+    const dy=glat-clat, dx=(glng-clng)*Math.cos(clat*Math.PI/180);
+    const ns=Math.abs(dy)>0.008?(dy>0?"北":"南"):"";
+    const ew=Math.abs(dx)>0.008?(dx>0?"東":"西"):"";
+    dir=(ns||ew)?ns+ew+"部":"中央部";
+  }
+  const parts=[];
+  parts.push(st.pri.length
+    ? `重点${st.pri.length}町＋${dir}の分担${group.length}町を回ります。`
+    : `${dir}の${group.length}町を中心に回ります。`);
+  if(dp.denseToday) parts.push(`密集地${dp.denseToday}町のうち${dp.denseDaytime}町を日中に寄せています。`);
+  const childUnique=new Set(dp.order.filter(t=>t.child.length).map(t=>t.name)).size;
+  if(childUnique){
+    parts.push(dp.ngUnique===0
+      ? `学校・園・保育所のある${childUnique}町は、子供の時間帯を外しています。`
+      : `学校・園・保育所のある${childUnique}町のうち${dp.ngUnique}町は時間帯を避けきれないため、音量配慮が必要です。`);
+  }
+  if(dp.revisitCount) parts.push(`余った時間で重点町を${dp.revisitCount}回再訪します。`);
+  return parts.join("");
+}
+let referenceCache=null;
+function settingsKey(st){
+  return [st.priNames.join(","),st.startTown.name,st.endTown.name,st.start,st.end,
+          st.breakStart,st.breakLen,st.days].join("|");
+}
+function ensureReferencePlans(st){
+  const key=settingsKey(st);
+  if(referenceCache && referenceCache.key===key) return referenceCache;
+  const t0=performance.now();
+  allDist();
+  const others=TOWNS.filter(t=>!st.priSet.has(t.name));
+  let groups=partition(others, st.days, st.pri, st.startTown, st.endTown);
+  let plans=groups.map((g,i)=>computeDayPlan(i+1,g,st));
+  // 日ごとの距離・件数のばらつきを、重い日と軽い日の町の入替・移動で均す
+  const objective=ps=>{
+    const kmAvg=ps.reduce((a,p)=>a+p.sch.travelKm,0)/ps.length;
+    const enAvg=ps.reduce((a,p)=>a+p.order.length,0)/ps.length;
+    return ps.reduce((a,p)=>a+(p.sch.travelKm-kmAvg)**2+(p.order.length-enAvg)**2*2,0)
+      + ps.reduce((a,p)=>a+p.ng,0)*100;
+  };
+  for(let iter=0;iter<3 && st.days>1;iter++){
+    const kms=plans.map(p=>p.sch.travelKm);
+    const heavy=kms.indexOf(Math.max(...kms)), light=kms.indexOf(Math.min(...kms));
+    if(heavy===light || kms[heavy]-kms[light]<3) break;
+    const centroid=g=>({lat:g.reduce((a,t)=>a+t.lat,0)/g.length,
+                         lng:g.reduce((a,t)=>a+t.lng,0)/g.length});
+    const hc=groups[heavy].length?centroid(groups[heavy]):st.startTown;
+    const lc=groups[light].length?centroid(groups[light]):st.startTown;
+    const heavyCands=groups[heavy].slice().sort((a,b)=>hav(a,lc)-hav(b,lc)).slice(0,3);
+    const lightCands=groups[light].slice().sort((a,b)=>hav(a,hc)-hav(b,hc)).slice(0,3);
+    let bestObj=objective(plans), bestMove=null;
+    const tryGroups=(hg,lg)=>{
+      const hp=computeDayPlan(heavy+1,hg,st), lp=computeDayPlan(light+1,lg,st);
+      const cand=plans.slice(); cand[heavy]=hp; cand[light]=lp;
+      const obj=objective(cand);
+      if(obj<bestObj-1e-9){ bestObj=obj; bestMove={hg,lg,hp,lp}; }
+    };
+    for(const ht of heavyCands){
+      if(groups[heavy].length>1)
+        tryGroups(groups[heavy].filter(t=>t!==ht), groups[light].concat([ht]));
+      for(const lt of lightCands)
+        tryGroups(groups[heavy].map(t=>t===ht?lt:t), groups[light].map(t=>t===lt?ht:t));
+    }
+    if(!bestMove) break;
+    groups[heavy]=bestMove.hg; groups[light]=bestMove.lg;
+    plans[heavy]=bestMove.hp; plans[light]=bestMove.lp;
+  }
+  plans.forEach(dp=>{ dp.aim=dayAim(dp, st); });
+  const covered=new Set();
+  plans.forEach(dp=>dp.order.forEach(t=>covered.add(t.name)));
+  referenceCache={key, groups, plans, covered:covered.size,
+    computeMs:Math.round(performance.now()-t0), matrixMs:allDistMs};
+  window.referencePlanStats={
+    days:plans.map(dp=>({day:dp.day, aim:dp.aim, group:dp.group.map(t=>t.name),
+      order:dp.order.map(t=>t.name), uniqueCount:dp.uniqueCount,
+      entries:dp.order.length, revisitCount:dp.revisitCount,
+      travelKm:+dp.sch.travelKm.toFixed(1), dwell:+dp.sch.dwell.toFixed(1),
+      surplusMin:Math.round(dp.sch.surplus), ng:dp.ng, ngUnique:dp.ngUnique,
+      denseToday:dp.denseToday, denseDaytime:dp.denseDaytime,
+      finish:fmt(dp.sch.finish)})),
+    covered:covered.size, totalTowns:TOWNS.length,
+    computeMs:referenceCache.computeMs, matrixMs:allDistMs,
+    startTown:st.startTown.name, endTown:st.endTown.name, priNames:st.priNames};
+  return referenceCache;
+}
+function readSettings(){
+  const days=Math.max(1,Number($("days").value)||5);
+  const day=Math.min(days,Math.max(1,Number($("day").value)||1));
+  const priNames=[...listEl.querySelectorAll("input:checked")].map(c=>c.value);
+  const priSet=new Set(priNames);
+  return {start:toMin($("startT").value), end:toMin($("endT").value),
+    breakStart:toMin($("breakT").value), breakLen:Number($("breakLen").value)||0,
+    days, day, priNames, priSet,
+    pri:TOWNS.filter(t=>priSet.has(t.name)),
+    startTown:byName[$("startTown").value]||TOWNS[0],
+    endTown:byName[$("endTown").value]||TOWNS[0]};
 }
 
 /* ---------- 地図 ---------- */
@@ -697,7 +982,7 @@ function proj(t){
   return [(x-MAP.originX)*MAP.scale, (y-MAP.originY)*MAP.scale];
 }
 function drawPlanMap(){
-  const {order, priSet, legs} = lastPlanDraw;
+  const {order, priSet, legs, startTown, endTown} = lastPlanDraw;
   const cv=$("map");
   const {ctx,w:viewW,h:viewH}=preparePlanCanvas(cv);
   const baseScale=viewW/MAP_W;
@@ -720,8 +1005,13 @@ function drawPlanMap(){
       ctx.strokeStyle=style; ctx.lineWidth=width; ctx.lineJoin="round"; ctx.lineCap="round"; ctx.stroke();
     }
   }
+  const seenCount=new Map();
   order.forEach((t,i)=>{
-    const [x,y]=proj(t), pri=priSet.has(t.name), r=16*ui;
+    const cnt=(seenCount.get(t.name)||0)+1;
+    seenCount.set(t.name,cnt);
+    const [bx,by]=proj(t);
+    const x=bx+(cnt>1?20*ui*(cnt-1):0), y=by-(cnt>1?20*ui*(cnt-1):0);
+    const pri=priSet.has(t.name), r=(cnt>1?13:16)*ui;
     ctx.beginPath(); ctx.arc(x,y,r,0,7);
     ctx.fillStyle = pri ? "#F5B500" : "#043E80"; ctx.fill();
     ctx.strokeStyle="#fff"; ctx.lineWidth=3*ui; ctx.stroke();
@@ -729,96 +1019,149 @@ function drawPlanMap(){
     ctx.font=`bold ${16*ui}px Arial,sans-serif`; ctx.textAlign="center"; ctx.textBaseline="middle";
     ctx.fillText(String(i+1), x, y+1);
     const marks = (t.dense?"🏙":"") + childMark(t) + (t.hosp.length?"🏥":"");
-    if(marks){
+    if(marks && cnt===1){
       ctx.font=`${21*ui}px sans-serif`; ctx.textAlign="left"; ctx.textBaseline="alphabetic";
       ctx.fillText(marks, x+r-2*ui, y-r+4*ui);
     }
-    if(i===0){
-      ctx.font=`bold ${20*ui}px Arial,sans-serif`; ctx.textAlign="left";
+    if(cnt>1){
+      ctx.font=`bold ${15*ui}px Arial,sans-serif`; ctx.textAlign="left"; ctx.textBaseline="alphabetic";
       ctx.lineWidth=4*ui; ctx.strokeStyle="rgba(255,255,255,.85)";
-      ctx.strokeText("スタート", x+r+4*ui, y+7*ui);
-      ctx.fillStyle="#1c7a2e"; ctx.fillText("スタート", x+r+4*ui, y+7*ui);
+      ctx.strokeText("再訪", x+r+3*ui, y+5*ui);
+      ctx.fillStyle="#7a5b00"; ctx.fillText("再訪", x+r+3*ui, y+5*ui);
     }
   });
+  const anchorLabel=(town,label,color,dy)=>{
+    if(!town) return;
+    const [x,y]=proj(town);
+    ctx.font=`bold ${20*ui}px Arial,sans-serif`; ctx.textAlign="left"; ctx.textBaseline="alphabetic";
+    ctx.lineWidth=4*ui; ctx.strokeStyle="rgba(255,255,255,.9)";
+    ctx.strokeText(label, x+20*ui, y+dy*ui);
+    ctx.fillStyle=color; ctx.fillText(label, x+20*ui, y+dy*ui);
+  };
+  if(startTown && endTown && startTown.name===endTown.name){
+    anchorLabel(startTown,"出発・到着","#1c7a2e",7);
+  }else{
+    anchorLabel(startTown,"出発","#1c7a2e",7);
+    anchorLabel(endTown,"到着","#c62828",30);
+  }
   ctx.restore();
   drawMapAttribution(ctx,viewW,viewH);
 }
 
 let currentPlan = null;
 window.__perf = {};
+function renderReference(st, ref){
+  $("referenceTitle").textContent=`参考プラン（${st.days}日分）`;
+  $("referenceIntro").innerHTML=
+    `開いた時点で使える、選挙期間${st.days}日分の参考プランです。`+
+    `重点${st.pri.length}町は毎日、その他の町は日数で分担し、${st.days}日間で全${TOWNS.length}町中<b>${ref.covered}町</b>をカバーします。`+
+    `出発は<b>${st.startTown.name}</b>、終了は<b>${st.endTown.name}</b>。そのまま回っても、条件を変えてアレンジしても構いません。`;
+  const grid=$("referenceDays");
+  grid.innerHTML="";
+  ref.plans.forEach(dp=>{
+    const btn=document.createElement("button");
+    btn.type="button";
+    btn.className="refday"+(dp.day===st.day?" selected":"");
+    btn.dataset.day=dp.day;
+    btn.innerHTML=
+      `<div class="dtitle">${dp.day}日目${dp.day===st.day?"（表示中）":""}</div>`+
+      `<div class="daim">${dp.aim}</div>`+
+      `<div class="dmeta">${dp.uniqueCount}町（重点${st.pri.length}＋分担${dp.group.length}`+
+      (dp.revisitCount?`＋再訪${dp.revisitCount}回`:"")+`）／ 約${dp.sch.travelKm.toFixed(0)}km／ `+
+      `1町約${Math.round(dp.sch.dwell)}分／ ${fmt(st.start)}出発〜${fmt(dp.sch.finish)}到着`+
+      (dp.ng?`／ <b style="color:#c62828">時間帯注意${dp.ng}件</b>`:"")+
+      `<br>分担：${dp.group.map(t=>t.name).join("、")||"なし"}</div>`;
+    btn.addEventListener("click",()=>{
+      $("day").value=dp.day;
+      plan();
+      document.getElementById("planTitle").scrollIntoView({behavior:"smooth",block:"start"});
+    });
+    grid.appendChild(btn);
+  });
+}
 function plan(){
   const t0 = performance.now();
-  const start=toMin($("startT").value), end=toMin($("endT").value);
-  const breakStart=toMin($("breakT").value), breakLen=Number($("breakLen").value)||0;
-  let days=Math.max(1,Number($("days").value)||5);
-  let day=Math.min(days,Math.max(1,Number($("day").value)||1));
-  const priNames=[...listEl.querySelectorAll("input:checked")].map(c=>c.value);
-  $("priCount").textContent = priNames.length ? `（選択中 ${priNames.length}町）` : "（未選択）";
-  const priSet=new Set(priNames);
-  const pri=TOWNS.filter(t=>priSet.has(t.name));
-  const others=TOWNS.filter(t=>!priSet.has(t.name));
-  const groups=partition(others,days);
-  const today=pri.concat(groups[day-1]||[]);
-  const idx=new Map(today.map((t,i)=>[t,i]));
-  const tm0=performance.now();
-  const dist=roadMatrix(today);
-  const tm1=performance.now();
-  const ordered=orderDay(today,day);
-  const {order,sch,ng,denseToday,denseDaytime,area}=optimizeOrder(ordered,idx,dist,start,end,breakStart,breakLen);
-  const legs=legGeometries(order);
+  const st=readSettings();
+  $("priCount").textContent = st.priNames.length ? `（選択中 ${st.priNames.length}町）` : "（未選択）";
+  const ref=ensureReferencePlans(st);
+  const dp=ref.plans[st.day-1];
+  const {order, sch, ng, denseToday, denseDaytime, area}=dp;
+  const stops=routeStops(order, st);
+  const legs=legGeometries(stops);
   const tm2=performance.now();
-  window.__perf={towns:order.length, matrixMs:Math.round(tm1-tm0), legsMs:Math.round(tm2-tm1),
+  window.__perf={towns:order.length, uniqueTowns:dp.uniqueCount, revisitCount:dp.revisitCount,
+    matrixMs:ref.matrixMs, referenceMs:ref.computeMs,
     totalMs:Math.round(tm2-t0), roadKm:+sch.travelKm.toFixed(1), ng, denseToday, denseDaytime,
-    order:order.map(t=>t.name)};
-  currentPlan={order, priSet, legs, sch, day, days};
+    order:order.map(t=>t.name), startTown:st.startTown.name, endTown:st.endTown.name};
+  currentPlan={order, priSet:st.priSet, legs, sch, day:st.day, days:st.days,
+    startTown:st.startTown, endTown:st.endTown, stops, settings:st, dayPlan:dp};
+  renderReference(st, ref);
 
-  $("planTitle").textContent=`今日のプラン（${day}日目／全${days}日）`;
-  const childToday=order.filter(t=>t.child.length).length;
+  $("planTitle").textContent=`参考プラン ${st.day}日目／全${st.days}日`;
+  const childToday=new Set(order.filter(t=>t.child.length).map(t=>t.name)).size;
   $("summary").innerHTML=
-    `今日回る町 <b>${order.length}町</b>（重点 ${pri.length}町＋分担 ${order.length-pri.length}町）／ `+
-    `走行距離の目安 <b>約${sch.travelKm.toFixed(0)}km</b>（道路距離）／ 1町あたり滞在 約${Math.round(sch.dwell)}分<br>`+
-    `全${TOWNS.length}町を${days}日で網羅する割り振りです。学校・園・保育所のある町は今日${childToday}町`+
-    (ng?`（うち${ng}町は子供の時間帯を避けきれませんでした）`:`（すべて子供の時間帯の外に配置）`)+`。`+
+    `${dp.aim}<br>`+
+    `今日回る町 <b>${dp.uniqueCount}町</b>（重点 ${st.pri.length}町＋分担 ${dp.group.length}町`+
+    (dp.revisitCount?`、重点の再訪 ${dp.revisitCount}回`:"")+`）／ `+
+    `走行距離の目安 <b>約${sch.travelKm.toFixed(0)}km</b>（道路距離）／ 1町あたり滞在 約${Math.round(sch.dwell)}分`+
+    (sch.dwell>=DWELL_CAP-0.5?`（上限${DWELL_CAP}分）`:"")+`<br>`+
+    `${fmt(st.start)}に${st.startTown.name}を出発し、${fmt(sch.finish)}ごろ${st.endTown.name}に到着する想定です。`+
+    (sch.surplus>20?`約${Math.round(sch.surplus)}分の余裕は、演説や休憩の追加に使えます。`:"")+
+    `学校・園・保育所のある町は今日${childToday}町`+
+    (ng?`（うち${dp.ngUnique}町・${ng}件は子供の時間帯を避けきれませんでした）`:`（すべて子供の時間帯の外に配置）`)+`。`+
     (denseToday?`密集地🏙は今日${denseToday}町（うち${denseDaytime}町を日中10:00〜16:00に配置）。`:`人口集中地区（DID）はこの地域にありません。`)+
     (area>=0?`順路は左回り（反時計回り）寄りです。`:`順路は条件の都合で左回りに寄せきれませんでした。`);
 
   const warns=[];
   if(sch.overflow) warns.push(`開始〜終了の枠に収まりません（終了予定 ${fmt(sch.finish)}）。重点地域を減らすか、選挙期間の日数を増やしてください。`);
-  if(ng) warns.push(`🏫の町が${ng}町、子供がいる時間帯（8:30〜15:30）に入っています。赤い「時間帯注意」の町は、音量を落とすなどの配慮をしてください。`);
+  if(ng) warns.push(`🏫の町が${ng}件、子供がいる時間帯（8:30〜15:30）に入っています。赤い「時間帯注意」の町は、音量を落とすなどの配慮をしてください。`);
   const w=$("warn");
   w.style.display=warns.length?"block":"none";
   w.innerHTML=warns.join("<br>");
 
   const body=$("planBody"); body.innerHTML="";
+  const depTr=document.createElement("tr");
+  depTr.innerHTML=`<td class="time">${fmt(st.start)}</td><td class="town">出発（${st.startTown.name}）</td><td>—</td>`;
+  body.appendChild(depTr);
   sch.rows.forEach((r,i)=>{
     if(i===sch.breakRowIndex){
       const tr=document.createElement("tr"); tr.className="break";
-      tr.innerHTML=`<td class="time">${fmt(breakStart)}〜${fmt(breakStart+breakLen)}</td><td>休憩</td><td>${breakLen}分</td>`;
+      tr.innerHTML=`<td class="time">${fmt(st.breakStart)}〜${fmt(st.breakStart+st.breakLen)}</td><td>休憩</td><td>${st.breakLen}分</td>`;
       body.appendChild(tr);
     }
     const t=r.town;
     const inChild = t.child.length && r.arrive>=CHILD_FROM && r.arrive<CHILD_TO;
     const badges =
-      (priSet.has(t.name)?'<span class="badge b-pri">重点</span>':"") +
+      (st.priSet.has(t.name)?'<span class="badge b-pri">重点</span>':"") +
+      (r.revisit?'<span class="badge b-dense">再訪</span>':"") +
       (t.dense?'<span class="badge b-dense" title="人口集中地区（DID）">🏙 密集地</span>':"") +
       (t.child.length?`<span class="badge b-child" title="${t.child.map(c=>c.name).join("、")}">${childMark(t)} ${t.child.map(c=>c.type).join("・")}</span>`:"") +
       (t.hosp.length?`<span class="badge b-hosp" title="${t.hosp.join("、")}">🏥 病院</span>`:"") +
       (inChild?'<span class="badge b-ng">時間帯注意</span>':"");
     const tr=document.createElement("tr");
-    if(priSet.has(t.name)) tr.className="pri";
+    if(st.priSet.has(t.name)) tr.className="pri";
     tr.innerHTML=`<td class="time">${fmt(r.arrive)}</td><td class="town">${i+1}. ${t.name}${badges}${t.yomi?`<div class="yomi">${t.yomi}</div>`:""}</td><td>約${Math.round(r.dwell)}分</td>`;
     body.appendChild(tr);
   });
-  lastPlanDraw={order, priSet, legs};
+  if(sch.breakRowIndex>=sch.rows.length && st.breakLen>0){
+    const tr=document.createElement("tr"); tr.className="break";
+    tr.innerHTML=`<td class="time">${fmt(st.breakStart)}〜${fmt(st.breakStart+st.breakLen)}</td><td>休憩</td><td>${st.breakLen}分</td>`;
+    body.appendChild(tr);
+  }
+  const arrTr=document.createElement("tr");
+  arrTr.innerHTML=`<td class="time">${fmt(sch.finish)}</td><td class="town">到着（${st.endTown.name}）</td><td>—</td>`;
+  body.appendChild(arrTr);
+  lastPlanDraw={order, priSet:st.priSet, legs, startTown:st.startTown, endTown:st.endTown};
   drawPlanMap();
 }
 
 /* ---------- 走行中画面 ---------- */
 const sim = {active:false, playing:false, dist:0, total:0, pts:[], cum:[], arrivals:[], order:[], priSet:new Set(), lastTs:null, speedMult:1};
 function buildSim(){
-  const {order, priSet, legs} = currentPlan;
+  const {order, priSet, legs, stops} = currentPlan;
   sim.order=order; sim.priSet=priSet; sim.planRef=currentPlan;
-  sim.pts=[]; sim.cum=[]; sim.arrivals=[0];
+  sim.pts=[]; sim.cum=[];
+  const legCum=[0];
   let total=0;
   legs.forEach((leg,li)=>{
     leg.pts.forEach((p,j)=>{
@@ -826,14 +1169,21 @@ function buildSim(){
       if(sim.pts.length) total += havM(sim.pts[sim.pts.length-1], p);
       sim.pts.push(p); sim.cum.push(total);
     });
-    sim.arrivals.push(total);
+    legCum.push(total);
   });
   if(!sim.pts.length){ sim.pts=[{lat:order[0].lat,lng:order[0].lng}]; sim.cum=[0]; }
+  // 各訪問（orderの各要素）への到着距離。stops上の位置から求める
+  const firstStopIdx=(stops.length>order.length && stops[0].name!==order[0].name)?1:0;
+  sim.arrivals=order.map((t,i)=>legCum[firstStopIdx+i]||0);
   sim.total=total; sim.dist=0;
   const list=$("routeList"); list.innerHTML="";
+  const seenCount=new Map();
   order.forEach((t,i)=>{
+    const cnt=(seenCount.get(t.name)||0)+1;
+    seenCount.set(t.name,cnt);
     const li=document.createElement("li"); li.id="r"+i;
-    li.innerHTML='<span class="n">'+(i+1)+'</span>'+t.name+(priSet.has(t.name)?' <span class="star">★</span>':'')
+    li.innerHTML='<span class="n">'+(i+1)+'</span>'+t.name+(cnt>1?'（再訪）':'')
+      +(priSet.has(t.name)?' <span class="star">★</span>':'')
       +(t.child.length?" "+childMark(t):"")+(t.hosp.length?" 🏥":"")+(t.dense?" 🏙":"");
     list.appendChild(li);
   });
@@ -874,7 +1224,7 @@ function renderLiveAt(pos, ctx){
   let doneCount=0;
   sim.order.forEach((t,i)=>{
     const li=$("r"+i); if(!li) return;
-    const passed = ctx.passed.has(t.name);
+    const passed = ctx.passedIndices ? ctx.passedIndices.has(i) : ctx.passed.has(t.name);
     const isCur = t.name===cur.name && !passed;
     li.className = isCur? "cur" : (passed? "done":"");
     li.querySelector(".n").textContent = passed? "✓" : (i+1);
@@ -887,9 +1237,9 @@ function renderLiveAt(pos, ctx){
 }
 function renderLive(){
   const pos=posAt(sim.dist);
-  const passed=new Set(sim.order.filter((t,i)=>sim.arrivals[i]<=sim.dist+30).map(t=>t.name));
+  const passedIndices=new Set(sim.order.map((t,i)=>i).filter(i=>sim.arrivals[i]<=sim.dist+30));
   const nextIdx=sim.order.findIndex((t,i)=> sim.arrivals[i] > sim.dist+260);
-  const r=renderLiveAt(pos,{passed,
+  const r=renderLiveAt(pos,{passedIndices,
     nextTown: nextIdx>=0? sim.order[nextIdx] : null,
     nextDistM: nextIdx>=0? Math.max(0,sim.arrivals[nextIdx]-sim.dist) : 0,
     progressFrac: sim.total? sim.dist/sim.total : 0,
@@ -949,8 +1299,12 @@ function drawLiveMap(pos,cur,opts){ opts=opts||{};
     ctx.fillText(f.icon,X(fx),Y(fy)+1);
   }
   // 順路の町ドット
+  const seenDots=new Map();
   sim.order.forEach((t,i)=>{
-    const [x,y]=proj(t);
+    const cnt=(seenDots.get(t.name)||0)+1;
+    seenDots.set(t.name,cnt);
+    const [bx,by]=proj(t);
+    const x=bx+(cnt>1?14*(cnt-1):0), y=by-(cnt>1?14*(cnt-1):0);
     ctx.beginPath(); ctx.arc(X(x),Y(y),8*markerUi,0,7);
     ctx.fillStyle=sim.priSet.has(t.name)?"#F5B500":"#043E80"; ctx.fill();
     ctx.strokeStyle="#fff"; ctx.lineWidth=2*markerUi; ctx.stroke();
@@ -993,6 +1347,7 @@ function showScreen(name){
   window.scrollTo(0,0);
 }
 function goLive(restart){
+  if(!currentPlan) plan();
   if(restart || sim.planRef!==currentPlan) buildSim();
   liveView.follow=true;
   if($("liveRecenterBtn")) $("liveRecenterBtn").style.display="none";
@@ -1037,9 +1392,7 @@ window.__findAlertDist=(from)=>{
 let heatCache = null;   // {key, days, priNames, perDay:[{edges:Map, townPass:Set, townEntries:Map}]}
 let heatComputing = false;
 function heatKey(){
-  const priNames=[...listEl.querySelectorAll("input:checked")].map(c=>c.value);
-  return [priNames.join(","),$("days").value,$("startT").value,$("endT").value,
-          $("breakT").value,$("breakLen").value].join("|");
+  return settingsKey(readSettings());
 }
 function nearestTownWithin(p, radiusM){
   const kx=Math.cos(p.lat*Math.PI/180)*111320, ky=110540;
@@ -1052,29 +1405,20 @@ function nearestTownWithin(p, radiusM){
   return best;
 }
 async function computeHeat(){
-  const key=heatKey();
+  const st=readSettings();
+  const key=settingsKey(st);
   if(heatCache && heatCache.key===key){ renderHeat(); return; }
   if(heatComputing) return;
   heatComputing=true; window.__heatReady=false;
-  const start=toMin($("startT").value), end=toMin($("endT").value);
-  const breakStart=toMin($("breakT").value), breakLen=Number($("breakLen").value)||0;
-  const days=Math.max(1,Number($("days").value)||5);
-  const priNames=[...listEl.querySelectorAll("input:checked")].map(c=>c.value);
-  const priSet=new Set(priNames);
-  const pri=TOWNS.filter(t=>priSet.has(t.name));
-  const others=TOWNS.filter(t=>!priSet.has(t.name));
-  const groups=partition(others,days);
+  const ref=ensureReferencePlans(st);
   const perDay=[];
-  for(let d=1;d<=days;d++){
-    $("heatSummary").textContent=`選挙期間${days}日分のプランを計算中… ${d} / ${days}日分`;
+  for(let d=1;d<=st.days;d++){
+    $("heatSummary").textContent=`選挙期間${st.days}日分のプランを計算中… ${d} / ${st.days}日分`;
     await new Promise(r=>setTimeout(r,10));
-    const today=pri.concat(groups[d-1]||[]);
-    const idx=new Map(today.map((t,i)=>[t,i]));
-    const dist=roadMatrix(today);
-    const {order}=optimizeOrder(orderDay(today,d),idx,dist,start,end,breakStart,breakLen);
-    const legs=legGeometries(order);
+    const dp=ref.plans[d-1];
+    const legs=legGeometries(routeStops(dp.order, st));
     const edges=new Map();
-    const townPass=new Set(order.map(t=>t.name));
+    const townPass=new Set(dp.order.map(t=>t.name));
     const townEntries=new Map();
     let curTown=null;
     legs.forEach(leg=>{
@@ -1097,10 +1441,10 @@ async function computeHeat(){
     });
     perDay.push({edges,townPass,townEntries});
   }
-  heatCache={key,days,priNames,perDay};
+  heatCache={key,days:st.days,priNames:st.priNames,perDay};
   heatComputing=false;
   const slider=$("heatDay");
-  slider.max=days; slider.value=days;
+  slider.max=st.days; slider.value=st.days;
   renderHeat();
   window.__heatReady=true;
 }
@@ -1470,7 +1814,7 @@ window.addEventListener("resize",()=>{
   redrawLiveMap();
 });
 
-plan();
+setTimeout(plan,30);
 </script>
 </body>
 </html>
