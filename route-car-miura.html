@@ -26,7 +26,7 @@
   .summary b { color:#043E80; }
   .warn { background:#fff3f3; border:1px solid #e5a3a3; color:#8a1f1f; border-radius:8px; padding:8px 10px; font-size:13px; margin-top:8px; display:none; }
   .mapviewport { position:relative; border-radius:8px; overflow:hidden; background:#eaf2f8; }
-  canvas.planmap { width:100%; height:auto; aspect-ratio:1400/1553; display:block; background:#eaf2f8; border-radius:8px; touch-action:none; cursor:grab; }
+  canvas.planmap { width:100%; height:auto; aspect-ratio:1600/1062; display:block; background:#eaf2f8; border-radius:8px; touch-action:none; cursor:grab; }
   canvas.planmap:active, canvas.livemap:active { cursor:grabbing; }
   .mapcontrols { position:absolute; top:8px; right:8px; z-index:5; display:flex; flex-direction:column; gap:6px; }
   .mapcontrols button { width:42px; height:42px; padding:0; border-radius:10px; background:rgba(255,255,255,.95); color:#043E80; outline:1.5px solid #b9c6d4; font-size:25px; line-height:1; box-shadow:0 1px 5px rgba(0,0,0,.18); }
@@ -145,7 +145,7 @@
     <div class="card">
       <h2>地図（番号＝今日回る順番）</h2>
       <div class="mapviewport">
-        <canvas id="map" class="planmap" width="1400" height="1553" aria-label="今日の順路地図。ドラッグ、ピンチ、ボタンで拡大・移動できます"></canvas>
+        <canvas id="map" class="planmap" width="1600" height="1062" aria-label="今日の順路地図。ドラッグ、ピンチ、ボタンで拡大・移動できます"></canvas>
         <div class="maphint">ドラッグ・ピンチで拡大移動</div>
         <div class="mapcontrols">
           <button type="button" data-zoom-map="plan" data-zoom-dir="1" aria-label="地図を拡大">＋</button>
@@ -243,7 +243,7 @@
     </div>
     <div class="card">
       <div class="mapviewport">
-        <canvas id="heatMap" class="planmap" width="1400" height="1553" aria-label="通過回数ヒートマップ。ドラッグ、ピンチ、ボタンで拡大・移動できます"></canvas>
+        <canvas id="heatMap" class="planmap" width="1600" height="1062" aria-label="通過回数ヒートマップ。ドラッグ、ピンチ、ボタンで拡大・移動できます"></canvas>
         <div class="maphint">ドラッグ・ピンチで拡大移動</div>
         <div class="mapcontrols">
           <button type="button" data-zoom-map="heat" data-zoom-dir="1" aria-label="地図を拡大">＋</button>
