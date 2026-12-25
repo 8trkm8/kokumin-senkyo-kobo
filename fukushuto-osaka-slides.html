@@ -1,0 +1,1609 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>副首都大阪と大都市の未来</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --n:#043E80; --n2:#0b5bb0; --nd:#022a58; --nl:#e7eef8; --nm:#bcd0ea;
+  --g:#f5b500; --gl:#fff4d1; --gd:#c99400;
+  --gr:#6b7280; --grl:#eceef1; --ink:#1d2433;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#01152e;overflow:hidden}
+body{font-family:"Noto Sans JP",sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+.mo{font-family:"Montserrat","Noto Sans JP",sans-serif}
+#deck{position:absolute;left:50%;top:50%;width:1600px;height:900px;margin:-450px 0 0 -800px;transform-origin:center center;overflow:hidden;box-shadow:0 20px 80px rgba(0,0,0,.5)}
+.slide{position:absolute;inset:0;padding:84px 110px 80px;background:#fff;display:none;overflow:hidden}
+.slide.active{display:block}
+.slide:not(.dark)::before{content:"";position:absolute;left:0;top:0;width:100%;height:12px;background:var(--n)}
+.slide:not(.dark)::after{content:"";position:absolute;left:0;top:0;width:240px;height:12px;background:var(--g)}
+.dark{background:radial-gradient(circle at 82% 18%,#0d62bd 0%,var(--n) 42%,var(--nd) 100%);color:#fff}
+
+/* ---------- animation system ---------- */
+.a{opacity:0}
+.active .a{animation:var(--an,up) var(--du,.8s) cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--d,0) * 1s)}
+.pop{--an:pop;--du:.7s}.lf{--an:lf}.rt{--an:rt}.fd{--an:fd}.grow{--an:grow;--du:1s;transform-origin:left center}
+.growy{--an:growy;--du:1s;transform-origin:center bottom}.draw{--an:draw;--du:1.2s}.zoom{--an:zoom;--du:1s}
+.drop{--an:drop;--du:.6s}
+@keyframes up{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+@keyframes fd{from{opacity:0}to{opacity:1}}
+@keyframes lf{from{opacity:0;transform:translateX(-90px)}to{opacity:1;transform:none}}
+@keyframes rt{from{opacity:0;transform:translateX(90px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{opacity:0;transform:scale(.3)}65%{opacity:1;transform:scale(1.08)}100%{opacity:1;transform:scale(1)}}
+@keyframes zoom{from{opacity:0;transform:scale(1.6)}to{opacity:1;transform:scale(1)}}
+@keyframes drop{0%{opacity:0;transform:translateY(-60px) rotate(-8deg) scale(1.4)}70%{opacity:1;transform:translateY(4px) rotate(-8deg) scale(.96)}100%{opacity:1;transform:rotate(-8deg)}}
+@keyframes grow{from{opacity:1;transform:scaleX(0)}to{opacity:1;transform:scaleX(1)}}
+@keyframes growy{from{opacity:1;transform:scaleY(0)}to{opacity:1;transform:scaleY(1)}}
+@keyframes draw{from{opacity:1;stroke-dashoffset:1}to{opacity:1;stroke-dashoffset:0}}
+svg .a{transform-box:fill-box;transform-origin:center}
+svg .draw{stroke-dasharray:1;stroke-dashoffset:1}
+.active .dn{animation:dn 1.8s .3s cubic-bezier(.3,.7,.2,1) both}
+@keyframes dn{from{stroke-dasharray:0 100}}
+aside.notes{display:none}
+.mk{background-image:linear-gradient(var(--g),var(--g));background-repeat:no-repeat;background-position:0 92%;background-size:0 38%}
+.active .mk{animation:mk .8s ease-out both;animation-delay:calc(var(--md,.7) * 1s)}
+@keyframes mk{to{background-size:100% 38%}}
+.dark .mk{background-image:linear-gradient(rgba(245,181,0,.45),rgba(245,181,0,.45))}
+
+/* ---------- typography & parts ---------- */
+.kick{display:inline-block;font-size:22px;font-weight:700;color:var(--n);background:var(--nl);padding:6px 20px;border-radius:999px;letter-spacing:.05em}
+.dark .kick{background:rgba(255,255,255,.12);color:var(--g)}
+.t{font-size:58px;font-weight:900;color:var(--n);margin:20px 0 0;line-height:1.3;letter-spacing:.01em}
+.dark .t{color:#fff}
+.lead{font-size:32px;line-height:1.7;margin:18px 0 0;font-weight:500}
+.src{position:absolute;left:110px;bottom:30px;font-size:20px;color:#7a8494}
+.dark .src{color:rgba(255,255,255,.55)}
+.center{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;height:100%}
+.stmt{font-size:80px;font-weight:900;line-height:1.4;color:var(--n);letter-spacing:.01em}
+.dark .stmt{color:#fff}
+.y{color:var(--g)} .nv{color:var(--n)} .gy{color:var(--gr)}
+.chip{display:inline-block;padding:4px 16px;border-radius:10px;background:var(--gl);color:var(--n);font-weight:700}
+.chip.n{background:var(--n);color:#fff}.chip.gr{background:var(--gr);color:#fff}
+.card{background:var(--nl);border-radius:24px;padding:30px 34px}
+.card.g{background:var(--gl)}.card.n{background:var(--n);color:#fff}.card.gr{background:var(--grl);color:#4b5563}
+.card.w{background:#fff;border:3px solid var(--nm)}
+.row{display:flex;gap:32px}
+.abs{position:absolute}
+.note{font-size:20px;color:#6b7280;margin-top:14px}
+.dark .note{color:rgba(255,255,255,.6)}
+
+/* section slides */
+.sec .secn{font-family:Montserrat;font-weight:900;font-size:240px;line-height:1;color:var(--g);margin-top:120px}
+.sec .sect{font-size:84px;font-weight:900;line-height:1.3;margin-top:20px}
+.sec .secbar{width:420px;height:14px;background:var(--g);margin-top:40px;border-radius:7px}
+
+/* policy title slides */
+.pol .pn{display:flex;align-items:center;gap:24px;margin-top:70px}
+.pol .pn .lb{font-size:40px;font-weight:900;color:var(--g)}
+.pol .pn .no{width:150px;height:150px;border-radius:50%;background:var(--g);color:var(--n);font-family:Montserrat;font-weight:900;font-size:100px;display:flex;align-items:center;justify-content:center}
+.pol .pt{font-size:76px;font-weight:900;line-height:1.35;margin-top:40px}
+.pol .ps{font-size:40px;font-weight:700;color:var(--g);margin-top:30px}
+
+/* steps */
+.steps{display:flex;align-items:stretch;gap:0;margin-top:70px}
+.step{flex:1;position:relative;background:var(--nl);padding:36px 30px 36px 56px;font-size:30px;font-weight:700;color:var(--n);clip-path:polygon(0 0,calc(100% - 36px) 0,100% 50%,calc(100% - 36px) 100%,0 100%,36px 50%);margin-left:-14px;min-height:200px;display:flex;flex-direction:column;justify-content:center;line-height:1.4}
+.step:first-child{clip-path:polygon(0 0,calc(100% - 36px) 0,100% 50%,calc(100% - 36px) 100%,0 100%);margin-left:0;padding-left:36px}
+.step .sn{font-family:Montserrat;font-size:26px;color:var(--gd);margin-bottom:6px}
+.step.last{background:var(--g)}
+.step.last .sn{color:var(--n)}
+
+/* Q&A */
+.qbox{margin-top:50px;display:flex;align-items:flex-start;gap:28px;font-size:48px;font-weight:900;color:var(--n);line-height:1.45}
+.qn{flex:none;font-family:Montserrat;font-weight:900;background:var(--g);color:var(--n);border-radius:18px;padding:6px 22px;font-size:44px}
+.ans{margin-top:50px;display:flex;gap:28px;align-items:flex-start;background:var(--nl);border-radius:28px;padding:54px 48px;min-height:380px}
+.an{flex:none;font-family:Montserrat;font-weight:900;background:var(--n);color:#fff;border-radius:18px;padding:6px 26px;font-size:44px}
+.ans .ah{font-size:50px;font-weight:900;line-height:1.45;color:var(--ink)}
+.ans .as{font-size:34px;line-height:1.75;margin-top:24px;color:#374151}
+
+/* list items */
+.li{display:flex;align-items:center;gap:26px;background:var(--nl);border-radius:20px;padding:22px 30px;font-size:31px;font-weight:700;color:var(--ink);margin-top:18px}
+.li .b{flex:none;width:64px;height:64px;border-radius:50%;background:var(--n);color:#fff;font-family:Montserrat;font-weight:900;font-size:32px;display:flex;align-items:center;justify-content:center}
+.li.g{background:var(--gl)} .li.g .b{background:var(--g);color:var(--n)}
+.tight .li{padding:12px 28px;margin-top:12px;font-size:29px}
+.tight .li .b{width:54px;height:54px;font-size:28px}
+.tight .li small{font-size:20px;margin-top:0}
+.li small{display:block;font-size:22px;font-weight:500;color:#5b6472;margin-top:4px}
+
+/* UI */
+#bar{position:fixed;left:0;bottom:0;height:8px;background:var(--g);width:0;transition:width .5s ease;z-index:5}
+#pg{position:fixed;right:34px;bottom:22px;font-family:Montserrat;font-weight:700;font-size:20px;color:#9aa3b2;z-index:5}
+body.dk #pg{color:rgba(255,255,255,.6)}
+#nav{position:fixed;right:150px;bottom:14px;display:flex;gap:8px;z-index:10}
+#nav button:hover{background:#0b5bb0}#nav button:disabled{opacity:.35;cursor:default}body.dk #nav button{background:rgba(255,255,255,.2)}#nav #next,body.dk #nav #next{background:var(--g);color:var(--n)}#deck{cursor:pointer}
+#nav button{border:0;background:rgba(4,62,128,.85);color:#fff;font:700 16px "Noto Sans JP",sans-serif;padding:8px 18px;border-radius:999px;cursor:pointer}
+#nav button:hover{background:var(--g);color:var(--n)}
+.growd{--an:growy;--du:1s;transform-origin:center top}
+svg .a.grow{transform-origin:left center}
+.nvy .card{color:var(--n)}.nvy .card.n{color:#fff}.nvy .card.gr{color:#4b5563}
+.src{color:#5b6472}
+</style>
+</head>
+<body>
+<div id="deck">
+
+<!-- ===================== 1 表紙 ===================== -->
+<section class="slide dark" data-title="副首都大阪と大都市の未来" data-dark>
+  <svg class="abs" style="right:40px;top:120px" width="640" height="640" viewBox="0 0 640 640">
+    <g fill="none" stroke-width="8">
+      <path class="a draw" style="--d:.8" pathLength="1" d="M320 140 L150 450" stroke="#f5b500"/>
+      <path class="a draw" style="--d:1.0" pathLength="1" d="M320 140 L490 450" stroke="#f5b500"/>
+      <path class="a draw" style="--d:1.2" pathLength="1" d="M150 450 L490 450" stroke="#f5b500"/>
+    </g>
+    <g class="a pop" style="--d:.3"><circle cx="320" cy="140" r="78" fill="#f5b500"/><text x="320" y="152" text-anchor="middle" font-size="36" font-weight="900" fill="#043E80">大阪府</text></g>
+    <g class="a pop" style="--d:.45"><circle cx="150" cy="450" r="78" fill="#fff"/><text x="150" y="462" text-anchor="middle" font-size="36" font-weight="900" fill="#043E80">大阪市</text></g>
+    <g class="a pop" style="--d:.6"><circle cx="490" cy="450" r="78" fill="#fff"/><text x="490" y="462" text-anchor="middle" font-size="36" font-weight="900" fill="#043E80">堺市</text></g>
+  </svg>
+  <div class="a" style="font-size:22px;opacity:.85;margin-top:30px">国民民主党 大阪府連　大阪の新しい選択肢研究会　中間取りまとめ</div>
+  <h1 class="a" style="--d:.2;font-size:104px;font-weight:900;line-height:1.25;margin:60px 0 0">副首都大阪と<br>大都市の未来</h1>
+  <div class="a" style="--d:.7;margin-top:56px;display:inline-block;background:var(--g);color:var(--n);font-size:52px;font-weight:900;padding:14px 36px;border-radius:14px">壊さず、つないで、強くする。</div>
+  <div class="a" style="--d:1;margin-top:80px;font-size:24px;opacity:.8">国民民主党 大阪府総支部連合会　2026-12-19</div>
+  <aside class="notes">国民民主党 大阪府連、大阪の新しい選択肢研究会の中間取りまとめ、「副首都大阪と大都市の未来」をご紹介します。合言葉は、壊さず、つないで、強くする。</aside>
+</section>
+
+<section class="slide" data-title="大阪市をなくさなくても、大阪は「副首都」になれる。">
+  <div class="center">
+    <svg class="a fd" width="520" height="250" viewBox="0 0 520 250" style="margin-bottom:30px">
+      <g class="a pop" style="--d:.2">
+        <rect x="150" y="110" width="220" height="130" rx="18" fill="#043E80"/>
+        <text x="260" y="190" text-anchor="middle" font-size="44" font-weight="900" fill="#fff">大阪市</text>
+      </g>
+      <g>
+      <g class="a up" style="--d:.7">
+        <polygon points="260,6 276,40 314,44 285,68 294,104 260,85 226,104 235,68 206,44 244,40" fill="#f5b500"/>
+      </g></g>
+      <text class="a fd" style="--d:1" x="360" y="70" font-size="34" font-weight="900" fill="#f5b500">副首都</text>
+    </svg>
+    <div class="stmt a" style="--d:.3">大阪市を<span class="mk" style="--md:1.1">なくさなくても</span>、<br>大阪は「副首都」になれる。</div>
+  </div>
+  <aside class="notes">まず結論です。大阪市をなくさなくても、大阪は副首都になれます。</aside>
+</section>
+
+<section class="slide" data-title="建物は変わっても、大阪市は続いてきた。">
+  <div class="center">
+    <svg width="1100" height="380" viewBox="0 0 1100 380">
+      <g class="a lf" style="--d:.1">
+        <rect x="40" y="170" width="400" height="140" fill="#6b7280"/><rect x="30" y="156" width="420" height="16" fill="#4b5563"/>
+        <rect x="190" y="70" width="100" height="100" fill="#6b7280"/><rect x="182" y="60" width="116" height="12" fill="#4b5563"/>
+        <path d="M200 60 Q240 -10 280 60Z" fill="#4b5563"/><rect x="237" y="4" width="6" height="26" fill="#4b5563"/>
+        <g fill="#fff" opacity=".85"><rect x="66" y="196" width="22" height="36"/><rect x="106" y="196" width="22" height="36"/><rect x="146" y="196" width="22" height="36"/><rect x="312" y="196" width="22" height="36"/><rect x="352" y="196" width="22" height="36"/><rect x="392" y="196" width="22" height="36"/><rect x="66" y="252" width="22" height="36"/><rect x="106" y="252" width="22" height="36"/><rect x="146" y="252" width="22" height="36"/><rect x="312" y="252" width="22" height="36"/><rect x="352" y="252" width="22" height="36"/><rect x="392" y="252" width="22" height="36"/><circle cx="240" cy="114" r="20"/><path d="M216 310V250a24 24 0 0 1 48 0V310Z"/></g>
+        <text x="240" y="358" text-anchor="middle" font-size="28" font-weight="900" fill="#4b5563">1921年に完成した大阪市役所</text>
+      </g>
+      <path class="a draw" style="--d:.6" pathLength="1" d="M480 240 H600" stroke="#f5b500" stroke-width="14" fill="none"/><polygon class="a pop" style="--d:1.3" points="596,212 640,240 596,268" fill="#f5b500"/>
+      <g class="a rt" style="--d:1">
+        <rect x="670" y="110" width="390" height="200" fill="#043E80"/><polygon points="690,110 720,72 1010,72 1040,110" fill="#0b5bb0"/>
+        <g fill="#fff" opacity=".85"><rect x="694" y="134" width="342" height="16"/><rect x="694" y="166" width="342" height="16"/><rect x="694" y="198" width="342" height="16"/><rect x="694" y="230" width="342" height="16"/><rect x="836" y="262" width="58" height="48"/></g>
+        <g fill="#043E80"><rect x="750" y="130" width="8" height="120"/><rect x="806" y="130" width="8" height="120"/><rect x="862" y="130" width="8" height="120"/><rect x="918" y="130" width="8" height="120"/><rect x="974" y="130" width="8" height="120"/></g>
+        <text x="865" y="358" text-anchor="middle" font-size="28" font-weight="900" fill="#043E80">いまの大阪市役所</text>
+      </g>
+    </svg>
+    <div class="stmt a" style="--d:1.2;font-size:68px;margin-top:40px">建物は変わっても、<br><span class="mk" style="--md:1.8">大阪市は続いてきた</span>。</div>
+  </div>
+  <aside class="notes">1921年に完成した大阪市役所と、いまの大阪市役所。建物は変わっても、大阪市は続いてきました。</aside>
+</section>
+
+<section class="slide" data-title="二重行政は、もう一つの選択肢「特別市」で解決できる。">
+  <div class="center">
+    <div style="position:relative;width:900px;height:240px;margin-bottom:40px">
+      <div class="a lf abs" style="--d:.1;left:0;top:30px;width:200px;height:170px;border-radius:20px;background:var(--nm);display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;color:var(--n)">府の仕事</div>
+      <div class="a rt abs" style="--d:.1;left:260px;top:30px;width:200px;height:170px;border-radius:20px;background:var(--nl);border:3px dashed var(--n);display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;color:var(--n)">市の仕事</div>
+      <div class="a pop abs mo" style="--d:.4;left:203px;top:80px;font-size:56px;font-weight:900;color:var(--g)">＋</div>
+      <div class="a pop abs mo" style="--d:.6;left:490px;top:76px;font-size:64px;font-weight:900;color:var(--g)">→</div>
+      <div class="a pop abs" style="--d:.9;left:600px;top:0;width:300px;height:230px;border-radius:24px;background:var(--g);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:48px;font-weight:900;color:var(--n);box-shadow:0 18px 40px rgba(245,181,0,.4)">特別市<span style="font-size:24px">ひとつの市が担う</span></div>
+    </div>
+    <div class="stmt a" style="--d:.4;font-size:72px">二重行政は、もう一つの選択肢<br><span class="mk" style="--md:1.3">「特別市」</span>で解決できる。</div>
+  </div>
+  <aside class="notes">そして、二重行政は、もう一つの選択肢「特別市」で解決できます。府の仕事と市の仕事を、一つの市が担う形です。</aside>
+</section>
+
+<section class="slide" data-title="私たちの6つの提案">
+  <div class="kick a">要旨</div>
+  <h2 class="t a" style="--d:.1">私たちの<span class="mk" style="--md:0.7">6つの提案</span></h2>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:44px">
+    <div class="card a pop" style="--d:0.3;height:250px;padding:26px 30px"><div class="mo" style="font-size:68px;font-weight:900;color:var(--g);line-height:1">1</div><div style="font-size:35px;font-weight:900;color:var(--n);line-height:1.45;margin-top:18px">副首都は連携協約で<br>2028年4月に</div></div>
+    <div class="card a pop" style="--d:0.45;height:250px;padding:26px 30px"><div class="mo" style="font-size:68px;font-weight:900;color:var(--g);line-height:1">2</div><div style="font-size:35px;font-weight:900;color:var(--n);line-height:1.45;margin-top:18px">都構想は必要ない<br>選ぶのは大阪市民</div></div>
+    <div class="card a pop" style="--d:0.6;height:250px;padding:26px 30px"><div class="mo" style="font-size:68px;font-weight:900;color:var(--g);line-height:1">3</div><div style="font-size:35px;font-weight:900;color:var(--n);line-height:1.45;margin-top:18px">新しい選択肢<br>「特別市」の制度化</div></div>
+    <div class="card a pop" style="--d:0.75;height:250px;padding:26px 30px"><div class="mo" style="font-size:68px;font-weight:900;color:var(--g);line-height:1">4</div><div style="font-size:35px;font-weight:900;color:var(--n);line-height:1.45;margin-top:18px">住民投票は<br>統一地方選と重ねない</div></div>
+    <div class="card a pop" style="--d:0.9;height:250px;padding:26px 30px"><div class="mo" style="font-size:68px;font-weight:900;color:var(--g);line-height:1">5</div><div style="font-size:35px;font-weight:900;color:var(--n);line-height:1.45;margin-top:18px">府域全体を<br>強くする</div></div>
+    <div class="card a pop" style="--d:1.05;height:250px;padding:26px 30px"><div class="mo" style="font-size:68px;font-weight:900;color:var(--g);line-height:1">6</div><div style="font-size:35px;font-weight:900;color:var(--n);line-height:1.45;margin-top:18px">将来の関西州も<br>見すえる</div></div>
+  </div>
+  <aside class="notes">私たちの提案は6つです。副首都は連携協約で2028年4月に。大阪市を廃止する都構想は必要ない。新しい選択肢、特別市の制度化に取り組む。住民投票は統一地方選挙と重ねない。府域全体を強くする。そして、将来の関西州も見すえます。</aside>
+</section>
+
+<section class="slide dark sec" data-title="01 いま、何が決まっているか" data-dark>
+  
+  <div class="secn a pop">01</div>
+  <div class="sect a" style="--d:.3">いま、何が<br>決まっているか</div>
+  <div class="secbar a grow" style="--d:.6"></div>
+  <aside class="notes">はじめに、いま何が決まっているのかを整理します。</aside>
+</section>
+
+<section class="slide" data-title="1-1 副首都の法律ができた">
+  <div class="kick a">1-1 副首都の法律ができた</div>
+  <div class="row" style="align-items:center;margin-top:90px;gap:90px">
+    <div class="a drop" style="--d:.3;width:380px;border-radius:28px;overflow:hidden;box-shadow:0 20px 50px rgba(4,62,128,.25);transform:rotate(-8deg)">
+      <div style="background:var(--n);color:#fff;text-align:center;font-size:38px;font-weight:900;padding:18px">2026年10月</div>
+      <div class="mo" style="background:#fff;text-align:center;font-size:200px;font-weight:900;color:var(--n);line-height:1.15;padding:10px 0 20px">30<div style="font-family:'Noto Sans JP';font-size:30px;color:var(--gd)">施行</div></div>
+    </div>
+    <div>
+      <div class="a" style="--d:.6;font-size:76px;font-weight:900;color:var(--n);line-height:1.3"><span class="mk" style="--md:1.2">副首都法</span>、<br>施行。</div>
+      <div class="a" style="--d:.9;font-size:24px;color:#5b6472;margin-top:30px;line-height:1.7">国家社会機能継続性確保施策及び副首都の整備に係る<br>施策の推進に関する法律（令和8年法律第78号）</div>
+    </div>
+  </div>
+  <aside class="notes">2026年10月30日、副首都法が施行されました。</aside>
+</section>
+
+<section class="slide" data-title="国が想定する、副首都までの道のり">
+  <div class="kick a">1-1 国の日程</div>
+  <h2 class="t a" style="--d:.1">国が想定する、副首都までの道のり</h2>
+  <svg viewBox="0 0 1380 460" width="1380" height="460" style="margin-top:40px">
+    <path class="a draw" style="--d:.3;--du:1.6s" pathLength="1" d="M40 230 H1340" stroke="#043E80" stroke-width="14" fill="none" stroke-linecap="round"/>
+    <g class="a pop" style="--d:.7"><circle cx="230" cy="230" r="30" fill="#fff" stroke="#043E80" stroke-width="10"/></g>
+    <g class="a pop" style="--d:1.1"><circle cx="680" cy="230" r="30" fill="#fff" stroke="#043E80" stroke-width="10"/></g>
+    <g class="a pop" style="--d:1.5"><circle cx="1130" cy="230" r="62" fill="#f5b500"/><text x="1130" y="241" text-anchor="middle" font-size="30" font-weight="900" fill="#043E80">副首都</text></g>
+    <g class="a up" style="--d:.8"><text x="230" y="150" text-anchor="middle" font-size="42" font-weight="900" fill="#043E80">2027年6月〜</text><text x="230" y="320" text-anchor="middle" font-size="30" font-weight="700" fill="#1d2433">道府県から</text><text x="230" y="362" text-anchor="middle" font-size="30" font-weight="700" fill="#1d2433">申し出を受ける</text></g>
+    <g class="a up" style="--d:1.2"><text x="680" y="150" text-anchor="middle" font-size="42" font-weight="900" fill="#043E80">2027年10月まで</text><text x="680" y="320" text-anchor="middle" font-size="30" font-weight="700" fill="#1d2433">基本方針を</text><text x="680" y="362" text-anchor="middle" font-size="30" font-weight="700" fill="#1d2433">定める</text></g>
+    <g class="a up" style="--d:1.6"><text x="1130" y="130" text-anchor="middle" font-size="46" font-weight="900" fill="#c99400">2028年4月頃</text><text x="1130" y="345" text-anchor="middle" font-size="30" font-weight="700" fill="#1d2433">指定の効力が</text><text x="1130" y="387" text-anchor="middle" font-size="30" font-weight="700" fill="#1d2433">生じる</text></g>
+  </svg>
+  <div class="src">出典：国の副首都整備推進本部 決定「基本的考え方」（2026-11-27）</div>
+  <aside class="notes">国の想定では、2027年6月以降に道府県から申し出を受け、2027年10月までに基本方針を定めます。指定の効力が生じるのは、2028年4月頃です。</aside>
+</section>
+
+<section class="slide" data-title="副首都になる道は、2つある">
+  <div class="kick a">1-2 副首都になる道</div>
+  <h2 class="t a" style="--d:.1">副首都になる道は、<span class="mk">2つ</span>ある</h2>
+  <svg viewBox="0 0 1380 520" width="1380" height="520" style="margin-top:30px">
+    <g class="a pop" style="--d:.3"><rect x="20" y="170" width="380" height="180" rx="24" fill="#043E80"/><text x="210" y="248" text-anchor="middle" font-size="30" font-weight="700" fill="#f5b500">副首都の要件</text><text x="210" y="298" text-anchor="middle" font-size="36" font-weight="900" fill="#fff">「地方行政体制」</text></g>
+    <path class="a draw" style="--d:.7" pathLength="1" d="M400 260 C520 260 520 110 640 110" stroke="#043E80" stroke-width="10" fill="none"/>
+    <path class="a draw" style="--d:.9" pathLength="1" d="M400 260 C520 260 520 410 640 410" stroke="#f5b500" stroke-width="10" fill="none"/>
+    <g class="a rt" style="--d:1.1"><rect x="640" y="40" width="720" height="140" rx="24" fill="#eceef1"/><text x="690" y="125" font-size="44" font-weight="900" fill="#043E80">(1)</text><text x="770" y="125" font-size="42" font-weight="900" fill="#4b5563">特別区の設置</text></g>
+    <g class="a rt" style="--d:1.3"><rect x="640" y="340" width="720" height="140" rx="24" fill="#fff4d1" stroke="#f5b500" stroke-width="4"/><text x="690" y="403" font-size="44" font-weight="900" fill="#043E80">(2)</text><text x="770" y="400" font-size="38" font-weight="900" fill="#043E80">指定都市と道府県の連携協約</text><text x="770" y="450" font-size="30" font-weight="700" fill="#043E80">＋ 共同の推進体制</text></g>
+    <g class="a pop" style="--d:1.6"><rect x="455" y="225" width="130" height="70" rx="35" fill="#f5b500"/><text x="520" y="272" text-anchor="middle" font-size="30" font-weight="900" fill="#043E80">どちらか</text></g>
+  </svg>
+  <div class="src">副首都法施行令 第2条第3項</div>
+  <aside class="notes">副首都の要件には「地方行政体制」があり、満たす道は2つです。特別区の設置か、指定都市と道府県の連携協約と共同の推進体制か。そのどちらかです。</aside>
+</section>
+
+<section class="slide" data-title="要件に当てはまるのは、4道府県">
+  <div class="kick a">1-2 要件に当てはまるのは</div>
+  <h2 class="t a" style="--d:.1">要件に当てはまるのは、<span class="mk">4道府県</span></h2>
+  <div class="row" style="margin-top:70px;gap:28px">
+    <div class="card a pop" style="--d:.3;flex:1;text-align:center;padding:44px 20px"><div style="font-size:56px;font-weight:900;color:var(--n)">北海道</div><div class="chip n" style="margin-top:30px;font-size:24px">連携協約を想定</div></div>
+    <div class="card a pop" style="--d:.45;flex:1;text-align:center;padding:44px 20px"><div style="font-size:56px;font-weight:900;color:var(--n)">愛知</div><div class="chip n" style="margin-top:30px;font-size:24px">連携協約を想定</div></div>
+    <div class="card g a pop" style="--d:.6;flex:1;text-align:center;padding:44px 20px;border:4px solid var(--g)"><div style="font-size:56px;font-weight:900;color:var(--n)">大阪</div><div class="chip" style="margin-top:30px;font-size:24px;background:#fff">？</div></div>
+    <div class="card a pop" style="--d:.75;flex:1;text-align:center;padding:44px 20px"><div style="font-size:56px;font-weight:900;color:var(--n)">福岡</div><div class="chip n" style="margin-top:30px;font-size:24px">連携協約を想定</div></div>
+  </div>
+  <div class="lead a" style="--d:1.1;margin-top:60px;text-align:center">大阪以外の3道県は、<b class="nv">連携協約</b>を想定しています。</div>
+  <div class="src">出典：時事通信（2026-10-27）</div>
+  <aside class="notes">報道によれば、要件に当てはまるのは北海道・愛知・大阪・福岡の4道府県。大阪以外の3道県は、連携協約を想定しています。</aside>
+</section>
+
+<section class="slide" data-title="この2つは、別の問題です。">
+  <div class="kick a">1-2 つまり</div>
+  <div class="center" style="height:auto;margin-top:40px">
+    <div style="position:relative;width:1100px;height:420px">
+      <div class="a abs" style="--an:sepL;--du:1.4s;--d:0.27;left:80px;top:10px;width:400px;height:400px;border-radius:50%;background:rgba(4,62,128,.92);color:#fff;display:flex;align-items:center;justify-content:center;font-size:46px;font-weight:900;line-height:1.4">副首都に<br>なること</div>
+      <div class="a abs" style="--an:sepR;--du:1.4s;--d:0.27;right:80px;top:10px;width:400px;height:400px;border-radius:50%;background:rgba(107,114,128,.9);color:#fff;display:flex;align-items:center;justify-content:center;font-size:46px;font-weight:900;line-height:1.4">大阪市を<br>廃止すること</div>
+      <div class="a pop abs mo" style="--d:1.46;left:500px;top:140px;width:100px;font-size:120px;font-weight:900;color:var(--g);text-align:center;line-height:1">≠</div>
+    </div>
+    <div class="stmt a" style="--d:1.64;font-size:64px;margin-top:30px">この2つは、<span class="mk" style="--md:2.1">別の問題</span>です。</div>
+  </div>
+  <style>
+  @keyframes sepL{from{opacity:1;transform:translateX(220px)}to{opacity:1;transform:none}}
+  @keyframes sepR{from{opacity:1;transform:translateX(-220px)}to{opacity:1;transform:none}}
+  </style>
+  <aside class="notes">つまり、副首都になることと、大阪市を廃止することは、別の問題です。</aside>
+</section>
+
+<section class="slide" data-title="特別区の道だけでは、2年9か月遅れる">
+  <div class="kick a">1-3 特別区の道だけだと</div>
+  <h2 class="t a" style="--d:0.07">特別区の道だけでは、<span style="--md:0.49" class="mk">2年9か月</span>遅れる</h2>
+  <svg viewBox="0 0 1380 500" width="1380" height="500" style="margin-top:30px">
+    <g font-family="Montserrat" font-size="26" font-weight="700" fill="#9aa3b2" text-anchor="middle">
+      <text x="300" y="470">2027</text><text x="520" y="470">2028</text><text x="740" y="470">2029</text><text x="960" y="470">2030</text><text x="1180" y="470">2031</text>
+    </g>
+    <path d="M300 430 H1360" stroke="#d1d5db" stroke-width="3"/>
+    <g stroke="#e5e7eb" stroke-width="2"><path d="M300 60V430M520 60V430M740 60V430M960 60V430M1180 60V430"/></g>
+    <text x="0" y="148" font-size="28" font-weight="900" fill="#043E80">国の想定</text>
+    <rect class="a grow" style="--d:0.28" x="300" y="110" width="275" height="60" rx="12" fill="#043E80"/>
+    <g class="a pop" style="--d:0.84"><circle cx="575" cy="140" r="22" fill="#f5b500"/></g>
+    <text class="a fd" style="--d:0.84" x="610" y="150" font-size="28" font-weight="900" fill="#043E80">2028年4月 指定</text>
+    <text x="0" y="288" font-size="28" font-weight="900" fill="#4b5563">特別区の道</text>
+    <text x="0" y="322" font-size="28" font-weight="900" fill="#4b5563">だけなら</text>
+    <rect class="a grow" style="--d:0.56;--du:1.6s" x="300" y="260" width="880" height="60" rx="12" fill="#9ca3af"/>
+    <g class="a pop" style="--d:1.54"><circle cx="1180" cy="290" r="22" fill="#4b5563"/></g>
+    <text class="a fd" style="--d:1.54" x="1215" y="370" text-anchor="end" font-size="28" font-weight="900" fill="#4b5563">2031年1月 特別区の設置日</text>
+    <g class="a fd" style="--d:1.82">
+      <path d="M575 215 H1180" stroke="#f5b500" stroke-width="6"/><path d="M575 200V230M1180 200V230" stroke="#f5b500" stroke-width="6"/>
+      <rect x="760" y="186" width="240" height="56" rx="28" fill="#f5b500"/><text x="880" y="224" text-anchor="middle" font-size="30" font-weight="900" fill="#043E80">2年9か月の遅れ</text>
+    </g>
+    <g class="a fd" style="--d:2.1"><path d="M1235 60V430" stroke="#c99400" stroke-width="4" stroke-dasharray="8 8"/><text x="1245" y="50" font-size="22" font-weight="700" fill="#c99400" text-anchor="end">集中推進期間は2031年3月末まで</text></g>
+  </svg>
+  <div class="src">国「施行令等の基本的考え方」／副首都法 附則第3条</div>
+  <aside class="notes">特別区の道だけで指定を受けると、効力が生じるのは特別区の設置日、2031年1月です。国の想定より2年9か月遅れます。副首都の施策の集中推進期間は、2031年3月31日までです。</aside>
+</section>
+
+<section class="slide" data-title="そこで府は「二本立て」の方針に">
+  <div class="kick a">1-3 2026年12月9日 府議会での知事答弁</div>
+  <h2 class="t a" style="--d:.1">そこで府は「<span class="mk">二本立て</span>」の方針に</h2>
+  <div style="margin-top:80px;display:flex;align-items:stretch;height:200px">
+    <div class="a grow" style="--d:.4;flex:1.1;background:var(--n);color:#fff;border-radius:24px 0 0 24px;display:flex;flex-direction:column;justify-content:center;padding:0 40px">
+      <div style="font-size:26px;color:var(--g);font-weight:700">2028年4月〜</div>
+      <div style="font-size:44px;font-weight:900">連携協約で「つなぎ」</div>
+    </div>
+    <div class="a grow" style="--d:1;flex:1;background:var(--gr);color:#fff;border-radius:0 24px 24px 0;display:flex;flex-direction:column;justify-content:center;padding:0 40px;clip-path:polygon(0 0,94% 0,100% 50%,94% 100%,0 100%)">
+      <div style="font-size:26px;font-weight:700;opacity:.85">2031年1月〜</div>
+      <div style="font-size:44px;font-weight:900">特別区で要件を満たす</div>
+    </div>
+  </div>
+  <div class="lead a" style="--d:1.6;margin-top:56px">最終的な判断は、<b class="nv">2027年春の統一地方選挙の後の体制</b>で行うのが適当、と知事。</div>
+  <div class="src">出典：産経新聞・毎日新聞・NHK（2026-12-09）</div>
+  <aside class="notes">そこで吉村知事は、2026年12月9日の府議会で、特別区ができるまでは連携協約で「つなぎ」、設置後は特別区で要件を満たす「二本立て」の方針を示しました。最終的な判断は、2027年春の統一地方選挙の後の体制で行うのが適当としています。</aside>
+</section>
+
+<section class="slide" data-title="どちらの道でも、副首都はまず連携協約で。">
+  <div class="kick a">1-3 つまり</div>
+  <h2 class="t a" style="--d:0.07">どちらの道でも、副首都は<span style="--md:0.52" class="mk">まず連携協約</span>で。</h2>
+  <svg viewBox="0 0 1380 560" width="1380" height="560" style="margin-top:10px">
+    <path class="a draw" style="--d:0.22;--du:1.2s" pathLength="1" d="M40 200 H840" stroke="#043E80" stroke-width="16" fill="none" stroke-linecap="round"/>
+    <path class="a draw" style="--d:1.12;--du:1s" pathLength="1" d="M840 200 H1300" stroke="#043E80" stroke-width="16" fill="none"/>
+    <polygon class="a pop" style="--d:1.72" points="1300,170 1360,200 1300,230" fill="#043E80"/>
+    <path class="a draw" style="--d:1.42;--du:1.1s" pathLength="1" d="M840 200 C930 200 920 420 1020 420 H1300" stroke="#9ca3af" stroke-width="16" fill="none"/>
+    <polygon class="a pop" style="--d:2.1" points="1300,390 1360,420 1300,450" fill="#9ca3af"/>
+    <g class="a pop" style="--d:0.07"><circle cx="40" cy="200" r="16" fill="#043E80"/></g>
+    <text class="a fd" x="40" y="160" text-anchor="middle" font-size="28" font-weight="900" fill="#043E80">いま</text>
+    <g class="a pop" style="--d:0.52"><circle cx="330" cy="200" r="56" fill="#f5b500"/><text x="330" y="210" text-anchor="middle" font-size="28" font-weight="900" fill="#043E80">副首都</text></g>
+    <text class="a fd" style="--d:0.6" x="330" y="112" text-anchor="middle" font-size="34" font-weight="900" fill="#043E80">2028年4月</text>
+    <g class="a fd" style="--d:0.75"><rect x="140" y="282" width="380" height="50" rx="10" fill="#fff4d1"/><text x="330" y="317" text-anchor="middle" font-size="26" font-weight="700" fill="#043E80">府の方針も、特別区までは協約で</text></g>
+    <g class="a pop" style="--d:0.9"><circle cx="840" cy="200" r="24" fill="#fff" stroke="#043E80" stroke-width="10"/></g>
+    <text class="a fd" style="--d:0.9" x="840" y="112" text-anchor="middle" font-size="34" font-weight="900" fill="#043E80">2031年1月</text>
+    <g class="a pop" style="--d:0.97"><rect x="770" y="128" width="140" height="40" rx="8" fill="#043E80"/><text x="840" y="157" text-anchor="middle" font-size="24" font-weight="900" fill="#fff">分かれ目</text></g>
+    <g class="a rt" style="--d:1.72"><text x="960" y="150" font-size="40" font-weight="900" fill="#043E80">残す道</text><text x="960" y="268" font-size="28" font-weight="700" fill="#043E80">大阪市はそのまま</text><text x="960" y="306" font-size="28" font-weight="900" fill="#c99400">→ 二重行政は特別市で解消</text></g>
+    <g class="a rt" style="--d:2.1"><text x="1040" y="385" font-size="40" font-weight="900" fill="#6b7280">なくす道</text><text x="1040" y="492" font-size="28" font-weight="700" fill="#4b5563">大阪市を廃止（都構想）</text><rect x="1040" y="508" width="250" height="44" rx="8" fill="#4b5563"/><text x="1165" y="540" text-anchor="middle" font-size="26" font-weight="900" fill="#fff">元に戻せない</text></g>
+  </svg>
+  <div class="src">2031年1月は、特別区設置協定書（案）にある設置日</div>
+  <aside class="notes">つまり、どちらの道でも、2028年4月からの副首都は連携協約で担われます。分かれ目は2031年1月。大阪市を残し、二重行政は特別市で解消する道か、大阪市を廃止して元に戻せない道かです。</aside>
+</section>
+
+<section class="slide dark" data-title="大阪市をなくすかどうか。" data-dark>
+  <div class="center">
+    <div class="a" style="font-size:46px;font-weight:700;opacity:.85">違いは、そのあと</div>
+    <div class="stmt a zoom" style="--d:.5;font-size:100px;margin-top:30px"><span class="y">大阪市を</span><br><span class="y">なくすかどうか。</span></div>
+  </div>
+  <aside class="notes">違いは、そのあと大阪市をなくすかどうか。この一点です。</aside>
+</section>
+
+<section class="slide" data-title="住民投票で問われるのは、前の2回と同じ">
+  <div class="kick a">1-3 今回の住民投票</div>
+  <h2 class="t a" style="--d:.1">問われるのは、<span class="mk" style="--md:0.7">前の2回と同じ</span></h2>
+  <div class="row" style="margin-top:56px;gap:28px;align-items:center">
+    <div class="card a pop" style="--d:.3;flex:1;text-align:center;padding:40px 10px"><div class="mo" style="font-size:70px;font-weight:900;color:var(--n)">2015</div></div>
+    <div class="card a pop" style="--d:.5;flex:1;text-align:center;padding:40px 10px"><div class="mo" style="font-size:70px;font-weight:900;color:var(--n)">2020</div></div>
+    <div class="card g a pop" style="--d:.7;flex:1;text-align:center;padding:40px 10px;border:4px solid var(--g)"><div style="font-size:56px;font-weight:900;color:var(--n);line-height:1.52">今回</div></div>
+  </div>
+  <div class="a grow" style="--d:1;height:10px;background:var(--g);border-radius:5px;margin-top:34px"></div>
+  <div class="a up" style="--d:1.4;margin-top:34px;background:var(--n);color:#fff;border-radius:24px;padding:34px;text-align:center;font-size:44px;font-weight:900">大阪市を廃止して、特別区を設けるかどうか</div>
+  <div class="src">大都市法 第2条第3項・第7条</div>
+  <aside class="notes">今回の住民投票で問われるのは、2015年、2020年と同じく、大阪市を廃止して特別区を設けるかどうかです。副首都法ができても、この点は変わりません。副首都の指定を受けるかどうかを問う投票ではありません。</aside>
+</section>
+
+<section class="slide" data-title="反対が多数でも、副首都は実現できる">
+  <div class="kick a">1-3 今回の住民投票</div>
+  <div class="center" style="height:calc(100% - 44px)">
+    <div class="a" style="font-size:40px;font-weight:700;color:var(--gr)">住民投票で反対が多数になっても</div>
+    <div class="stmt a" style="--d:.5;margin-top:30px;font-size:72px">副首都は、<br><span class="mk" style="--md:1.1">連携協約の道で実現</span>できます。</div>
+  </div>
+  <aside class="notes">住民投票で反対が多数になっても、副首都は連携協約の道で実現できます。</aside>
+</section>
+
+<section class="slide" data-title="大阪市民は2度、「大阪市を残す」と答えた">
+  <div class="kick a">1-4 大阪市民の答え</div>
+  <h2 class="t a" style="--d:.1">大阪市民は2度、「<span class="mk">大阪市を残す</span>」と答えた</h2>
+  <div class="row" style="margin-top:80px;justify-content:center;gap:90px">
+    <div class="a up" style="--d:.3;position:relative;width:440px;height:340px;background:var(--nl);border-radius:28px;display:flex;flex-direction:column;align-items:center;justify-content:center">
+      <div class="mo" style="font-size:84px;font-weight:900;color:var(--n)">2015</div><div style="font-size:32px;font-weight:700;color:var(--n)">5月17日 住民投票</div>
+      <div class="a drop abs" style="--d:1;right:-30px;top:-30px;width:170px;height:170px;border-radius:50%;border:8px solid #d33;color:#d33;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;background:rgba(255,255,255,.9);line-height:1.2;text-align:center">反対<br>多数</div>
+    </div>
+    <div class="a up" style="--d:.5;position:relative;width:440px;height:340px;background:var(--nl);border-radius:28px;display:flex;flex-direction:column;align-items:center;justify-content:center">
+      <div class="mo" style="font-size:84px;font-weight:900;color:var(--n)">2020</div><div style="font-size:32px;font-weight:700;color:var(--n)">11月1日 住民投票</div>
+      <div class="a drop abs" style="--d:1.4;right:-30px;top:-30px;width:170px;height:170px;border-radius:50%;border:8px solid #d33;color:#d33;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;background:rgba(255,255,255,.9);line-height:1.2;text-align:center">反対<br>多数</div>
+    </div>
+  </div>
+  <div class="lead a" style="--d:1.8;text-align:center;margin-top:50px">どちらも、特別区の設置に反対が多数でした。</div>
+  <aside class="notes">2015年5月17日と2020年11月1日の住民投票は、いずれも特別区の設置に反対が多数でした。大阪市民は2度、大阪市を残すと答えています。</aside>
+</section>
+
+<section class="slide dark sec" data-title="02 私たちの基本姿勢" data-dark>
+  
+  <div class="secn a pop">02</div>
+  <div class="sect a" style="--d:.3">私たちの<br>基本姿勢</div>
+  <div class="secbar a grow" style="--d:.6"></div>
+  <aside class="notes">次に、私たちの基本姿勢です。</aside>
+</section>
+
+<section class="slide" data-title="大阪を、日本の「第二の極」に">
+  <div class="kick a">2 副首都をめざす理由</div>
+  <h2 class="t a" style="--d:.1">大阪を、日本の「<span class="mk" style="--md:0.7">第二の極</span>」に</h2>
+  <svg viewBox="0 0 1380 440" width="1380" height="440" style="margin-top:44px">
+    <g class="a pop" style="--d:.3"><circle cx="1130" cy="200" r="130" fill="#9ca3af"/><text x="1130" y="216" text-anchor="middle" font-size="50" font-weight="900" fill="#fff">東京</text></g>
+    <path class="a draw" style="--d:.6" pathLength="1" d="M1000 200 H390" stroke="#043E80" stroke-width="10" fill="none"/>
+    <g class="a pop" style="--d:1.1"><circle cx="240" cy="200" r="160" fill="#f5b500"/><text x="240" y="220" text-anchor="middle" font-size="62" font-weight="900" fill="#043E80">大阪</text></g>
+    <g class="a up" style="--d:1.4"><text x="695" y="110" text-anchor="middle" font-size="36" font-weight="900" fill="#043E80">東京一極集中の是正</text><text x="695" y="170" text-anchor="middle" font-size="36" font-weight="900" fill="#043E80">首都機能のバックアップ</text><text x="695" y="262" text-anchor="middle" font-size="36" font-weight="900" fill="#043E80">日本経済のさらなる成長</text></g>
+  </svg>
+  <div class="src">声明「大阪の大都市制度のあり方と統一地方選挙に臨む基本姿勢」（2026-12-19）</div>
+  <aside class="notes">私たちが副首都・大阪をめざすのは、東京一極集中の是正、首都機能のバックアップ、そして日本経済のさらなる成長に向けて、大阪が日本の「第二の極」の役割を担うことが重要だと考えるからです。</aside>
+</section>
+
+<section class="slide" data-title="副首都には、賛成です。">
+  <div class="kick a">2 基本姿勢</div>
+  <h2 class="t a" style="--d:.1">副首都には、<span class="mk">賛成</span>です。</h2>
+  <div class="a up card g" style="--d:.5;margin-top:56px;position:relative;padding:50px 60px 50px 120px">
+    <div class="mo abs" style="left:30px;top:-10px;font-size:160px;font-weight:900;color:var(--g);line-height:1">“</div>
+    <div style="font-size:40px;font-weight:900;color:var(--n);line-height:1.6">私たちは副首都の必要性そのものを<br>否定するわけではありません</div>
+    <div style="font-size:24px;color:#5b6472;margin-top:20px">衆議院本会議 反対討論（2026-07-15）</div>
+  </div>
+  <div class="row" style="margin-top:44px;align-items:center;gap:24px">
+    <div class="a pop chip gr" style="--d:1;font-size:28px;padding:10px 24px">反対の理由</div>
+    <div class="a lf" style="--d:1.2;font-size:32px;font-weight:700">法律の不備。とくに、<b class="nv">特別市を選択肢に位置づけなかった</b>こと。</div>
+  </div>
+  <aside class="notes">副首都には賛成です。国会で副首都法に反対したのは、法律の不備のため。とくに、特別市を選択肢に位置づけなかったことを問題にしました。</aside>
+</section>
+
+<section class="slide" data-title="大阪市をなくさない道で副首都を実現します。">
+  <div class="center">
+    <div class="a" style="font-size:40px;font-weight:700;color:var(--gr)">法律ができた以上、その法律のもとで</div>
+    <div class="stmt a" style="--d:.5;margin-top:30px;font-size:76px"><span class="mk" style="--md:1.2">大阪市をなくさない道</span>で<br>副首都を実現します。</div>
+  </div>
+  <aside class="notes">法律ができた以上、その法律のもとで、大阪市をなくさない道で副首都を実現します。</aside>
+</section>
+
+<section class="slide" data-title="大阪都構想にも、三度目の住民投票にも反対">
+  <div class="kick a">2 都構想と住民投票</div>
+  <h2 class="t a" style="--d:.1">都構想にも、三度目の住民投票にも<span class="mk" style="--md:0.7">反対</span></h2>
+  <div class="row nvy" style="margin-top:56px;align-items:stretch;gap:36px">
+    <div class="card gr a lf" style="--d:0.3;flex:1;padding:44px 40px;min-height:330px"><div style="font-size:28px;font-weight:900;opacity:.85">大阪都構想</div><div style="font-size:44px;font-weight:900;line-height:1.45;margin-top:24px">大阪市の廃止<br>特別区の設置</div><div style="font-size:26px;font-weight:500;line-height:1.7;margin-top:20px">国の法令では、連携協約による副首都も可能。廃止の必要はありません。</div></div>
+    
+    <div class="card gr a rt" style="--d:0.6;flex:1;padding:44px 40px;min-height:330px"><div style="font-size:28px;font-weight:900;opacity:.85">三度目の住民投票</div><div style="font-size:44px;font-weight:900;line-height:1.45;margin-top:24px">過去二度の民意は<br>極めて重い</div><div style="font-size:26px;font-weight:500;line-height:1.7;margin-top:20px">ひとたび廃止すれば、大阪市を元に戻すことはできません。</div></div>
+  </div>
+  <div class="src">声明（2026-12-19）</div>
+  <aside class="notes">大阪市の廃止・特別区の設置を前提とする大阪都構想に反対します。三度目となる住民投票の実施にも反対します。過去二度の住民投票で示された民意は、極めて重いものです。</aside>
+</section>
+
+<section class="slide" data-title="「大阪市廃止」と、はっきり伝えるべき">
+  <div class="kick a">2 都構想と住民投票</div>
+  <h2 class="t a" style="--d:.1">「<span class="mk" style="--md:0.7">大阪市廃止</span>」と、はっきり伝えるべき</h2>
+  <div style="margin-top:50px">
+    <div class="li a lf" style="--d:0.3"><div class="b">1</div><div>大阪市の廃止は、法律に明記されている</div></div>
+    <div class="li a lf" style="--d:0.55"><div class="b">2</div><div>知事・市長・副首都推進局は、この文言を使用しない姿勢<small>市民に誤解が生じる懸念がある</small></div></div>
+    <div class="li g a lf" style="--d:0.8"><div class="b">3</div><div>「大阪市を廃止し」と明記を求める陳情が採択<small>大阪市会 財政総務委員会（2026-12-04）</small></div></div>
+  </div>
+  <div class="src">声明（2026-12-19）</div>
+  <aside class="notes">都構想で大阪市が廃止となることは、法律に明記されています。しかし、知事や市長、副首都推進局は「大阪市廃止」という文言を使用しない姿勢です。市民に誤解が生じる懸念があります。2026年12月4日には、大阪市会の委員会で、廃止と明記するよう求める陳情が採択されました。</aside>
+</section>
+
+<section class="slide" data-title="対立ではなく、つなぐ。">
+  <div class="kick a">2 基本姿勢</div>
+  <h2 class="t a" style="--d:.1">対立ではなく、<span class="mk">つなぐ</span>。</h2>
+  <div style="margin-top:50px">
+    <div class="row" style="align-items:center;gap:0;margin-bottom:34px">
+      <div class="a lf" style="--d:.3;width:300px;padding:28px;border-radius:20px;background:var(--n);color:#fff;font-size:40px;font-weight:900;text-align:center">府</div>
+      <svg class="a fd" style="--d:.6" width="600" height="40" viewBox="0 0 600 40"><path d="M0 20H600" stroke="#f5b500" stroke-width="10"/></svg>
+      <div class="a rt" style="--d:.3;width:300px;padding:28px;border-radius:20px;background:var(--n);color:#fff;font-size:40px;font-weight:900;text-align:center">市</div>
+    </div>
+    <div class="row" style="align-items:center;gap:0;margin-bottom:34px">
+      <div class="a lf" style="--d:.7;width:300px;padding:28px;border-radius:20px;background:var(--n);color:#fff;font-size:40px;font-weight:900;text-align:center">大阪市</div>
+      <svg class="a fd" style="--d:1" width="600" height="40" viewBox="0 0 600 40"><path d="M0 20H600" stroke="#f5b500" stroke-width="10"/></svg>
+      <div class="a rt" style="--d:.7;width:300px;padding:28px;border-radius:20px;background:var(--n);color:#fff;font-size:40px;font-weight:900;text-align:center">堺市</div>
+    </div>
+    <div class="row" style="align-items:center;gap:0">
+      <div class="a lf" style="--d:1.1;width:300px;padding:28px;border-radius:20px;background:var(--n);color:#fff;font-size:40px;font-weight:900;text-align:center">大阪</div>
+      <svg class="a fd" style="--d:1.4" width="600" height="40" viewBox="0 0 600 40"><path d="M0 20H600" stroke="#f5b500" stroke-width="10"/></svg>
+      <div class="a rt" style="--d:1.1;width:300px;padding:28px;border-radius:20px;background:var(--n);color:#fff;font-size:40px;font-weight:900;text-align:center">関西</div>
+    </div>
+  </div>
+  <div class="a fd" style="--d:1.8;position:absolute;right:110px;top:300px;writing-mode:vertical-rl;font-size:44px;font-weight:900;color:var(--g);letter-spacing:.2em">壊さずにつなぐ</div>
+  <aside class="notes">対立ではなく、つなぐ。府と市、大阪市と堺市、大阪と関西を、壊さずにつないで強くします。</aside>
+</section>
+
+<section class="slide dark sec" data-title="03 5つの政策" data-dark>
+  
+  <div class="secn a pop">03</div>
+  <div class="sect a" style="--d:.3">5つの政策</div>
+  <div class="secbar a grow" style="--d:.6"></div>
+  <aside class="notes">ここから、5つの政策を見ていきます。</aside>
+</section>
+
+<section class="slide dark pol" data-title="副首都は、府・大阪市・堺市の連携協約で、2028年4月に" data-dark>
+  <div class="pn"><div class="no a pop">1</div><div class="lb a lf" style="--d:.2">政策1 副首都</div></div>
+  <div class="pt a" style="--d:.4">副首都は、府・大阪市・堺市の<br>連携協約で、2028年4月に</div>
+  <svg class="abs" style="right:90px;bottom:60px;opacity:.9" width="360" height="300" viewBox="0 0 360 300">
+    <g fill="none" stroke="#f5b500" stroke-width="6"><path class="a draw" style="--d:.8" pathLength="1" d="M180 50L60 240L300 240Z"/></g>
+    <circle class="a pop" style="--d:1" cx="180" cy="50" r="34" fill="#f5b500"/><circle class="a pop" style="--d:1.1" cx="60" cy="240" r="34" fill="#fff"/><circle class="a pop" style="--d:1.2" cx="300" cy="240" r="34" fill="#fff"/>
+  </svg>
+  <aside class="notes">政策1。副首都は、府・大阪市・堺市の連携協約で、2028年4月に。</aside>
+</section>
+
+<section class="slide" data-title="3者で協約を結び、2028年4月の指定をめざす">
+  <div class="kick a">政策1 何をするか</div>
+  <h2 class="t a" style="--d:.1">3者で協約を結び、2028年4月の指定をめざす</h2>
+  <div class="steps">
+    <div class="step a lf" style="--d:.3"><div class="sn">STEP 1</div>府・大阪市・堺市</div>
+    <div class="step a lf" style="--d:.55"><div class="sn">STEP 2</div>連携協約を結ぶ<span style="font-size:20px;font-weight:500">地方自治法 第252条の2</span></div>
+    <div class="step a lf" style="--d:.8"><div class="sn">STEP 3</div>共同の<br>基本計画</div>
+    <div class="step last a lf" style="--d:1.05"><div class="sn">GOAL</div>2028年4月<br>副首都に指定</div>
+  </div>
+  <aside class="notes">大阪府・大阪市・堺市の3者で連携協約を結び、共同の基本計画をつくって、2028年4月の副首都の指定をめざします。</aside>
+</section>
+
+<section class="slide" data-title="求められるのは、この4つ">
+  <div class="kick a">政策1 連携協約の道で求められるもの</div>
+  <h2 class="t a" style="--d:.1">求められるのは、この<span class="mk">4つ</span></h2>
+  <div style="margin-top:36px">
+    <div class="li a lf" style="--d:.3"><div class="b">✓</div>共同の基本計画</div>
+    <div class="li a lf" style="--d:.5"><div class="b">✓</div>役割分担と処理の方法を定めた連携協約</div>
+    <div class="li a lf" style="--d:.7"><div class="b">✓</div>副首都の施策を進める組織の共同設置</div>
+    <div class="li a lf" style="--d:.9"><div class="b">✓</div><div>指定都市都道府県調整会議で、年2回以上の協議<small>その公表と、議会への報告</small></div></div>
+  </div>
+  <div class="src">副首都法施行令 第2条第3項第2号、同施行規則 第1条</div>
+  <aside class="notes">連携協約の道で求められるのは4つ。共同の基本計画、役割分担を定めた連携協約、推進組織の共同設置、そして調整会議での年2回以上の協議です。</aside>
+</section>
+
+<section class="slide" data-title="協約を「つなぎ」で終わらせない">
+  <div class="kick a">政策1 府の「つなぎ」との違い</div>
+  <h2 class="t a" style="--d:.1">協約を「つなぎ」で終わらせない</h2>
+  <div class="row" style="margin-top:56px;align-items:stretch">
+    <div class="card gr a lf" style="--d:.3;flex:1">
+      <div style="font-size:30px;font-weight:900">府の方針</div>
+      <div style="display:flex;gap:16px;margin:30px 0"><span class="chip gr" style="font-size:30px">府</span><span class="chip gr" style="font-size:30px">大阪市</span></div>
+      <div style="font-size:34px;font-weight:900;line-height:1.5">特別区ができるまでの<br>「つなぎ」</div>
+    </div>
+    <div class="a pop mo" style="--d:.8;align-self:center;font-size:80px;color:var(--g);font-weight:900">→</div>
+    <div class="card g a rt" style="--d:1;flex:1.15;border:4px solid var(--g)">
+      <div style="font-size:30px;font-weight:900;color:var(--n)">私たちの提案</div>
+      <div style="display:flex;gap:16px;margin:30px 0"><span class="chip n" style="font-size:30px">府</span><span class="chip n" style="font-size:30px">大阪市</span><span class="chip n a pop" style="--d:1.5;font-size:30px;background:var(--g);color:var(--n)">＋堺市</span></div>
+      <div style="font-size:34px;font-weight:900;line-height:1.5;color:var(--n)">副首都の<span class="mk" style="--md:1.8">体制そのもの</span>として<br>続ける</div>
+    </div>
+  </div>
+  <div class="src">府は堺市とは連携協約を結ばない考え（日本経済新聞、2026-10-05）</div>
+  <aside class="notes">府の方針は、府と市の協約を特別区までの「つなぎ」とするもの。私たちは、堺市も加えた3者の協約を、副首都の体制そのものとして続けることを提案します。</aside>
+</section>
+
+<section class="slide" data-title="府域の2つの指定都市が、そろって府と結ぶ">
+  <div class="kick a">政策1 堺市も加える</div>
+  <h2 class="t a" style="--d:.1">府域の2つの指定都市が、そろって府と結ぶ</h2>
+  <div class="row" style="margin-top:40px;align-items:center;gap:60px">
+    <svg width="620" height="500" viewBox="0 0 620 500">
+      <path class="a draw" style="--d:.6" pathLength="1" d="M310 110 L130 390" stroke="#043E80" stroke-width="10" fill="none"/>
+      <path class="a draw" style="--d:1.1" pathLength="1" d="M310 110 L490 390" stroke="#f5b500" stroke-width="10" fill="none"/>
+      <path class="a draw" style="--d:1.4" pathLength="1" d="M130 390 L490 390" stroke="#f5b500" stroke-width="10" fill="none"/>
+      <g class="a pop" style="--d:.2"><circle cx="310" cy="110" r="90" fill="#043E80"/><text x="310" y="124" text-anchor="middle" font-size="40" font-weight="900" fill="#fff">大阪府</text></g>
+      <g class="a pop" style="--d:.4"><circle cx="130" cy="390" r="80" fill="#043E80"/><text x="130" y="402" text-anchor="middle" font-size="36" font-weight="900" fill="#fff">大阪市</text></g>
+      <g class="a pop" style="--d:.9"><circle cx="490" cy="390" r="80" fill="#f5b500"/><text x="490" y="402" text-anchor="middle" font-size="36" font-weight="900" fill="#043E80">堺市</text></g>
+    </svg>
+    <div style="flex:1">
+      <div class="li a rt" style="--d:1.2"><div class="b">1</div><div>法令上の要件ではない<small>でも、同じ協約に加われる（同施行規則 第4条第2項）</small></div></div>
+      <div class="li g a rt" style="--d:1.5"><div class="b">2</div>副首都の体制として、より強い</div>
+      <div class="li a rt" style="--d:1.8"><div class="b">3</div>堺市民も置き去りにしない</div>
+    </div>
+  </div>
+  <aside class="notes">堺市が加わるのは法令上の要件ではありませんが、同じ協約に加わることができます。府域の2つの指定都市がそろうほうが体制として強く、堺市民も置き去りにしません。</aside>
+</section>
+
+<section class="slide" data-title="ゼロから始める必要は、ない">
+  <div class="kick a">政策1 土台は、すでにある</div>
+  <h2 class="t a" style="--d:.1">ゼロから始める必要は、ない</h2>
+  <div style="margin-top:44px;display:flex;flex-direction:column-reverse;gap:16px">
+    <div class="a up" style="--d:.3;background:var(--n);color:#fff;border-radius:18px;padding:24px 34px;font-size:32px;font-weight:900">府市一体条例<span style="font-size:22px;font-weight:500;margin-left:18px">2021-04-01 施行</span></div>
+    <div class="row a up" style="--d:.6;gap:16px">
+      <div style="flex:1;background:var(--nm);border-radius:18px;padding:22px 30px;font-size:26px;font-weight:700;color:var(--n)">副首都推進本部会議<br>＝ 指定都市都道府県調整会議</div>
+      <div style="flex:1.3;background:var(--nm);border-radius:18px;padding:22px 30px;font-size:26px;font-weight:700;color:var(--n)">府と市の共同設置<br>副首都推進局・大阪港湾局・大阪都市計画局</div>
+    </div>
+    <div class="row a up" style="--d:1.2;gap:16px">
+      <div style="flex:1;border:4px dashed var(--g);background:var(--gl);border-radius:18px;padding:24px 30px;font-size:30px;font-weight:900;color:var(--n)">連携協約そのもの<span style="font-size:22px;font-weight:500">（議会の議決と告示）</span></div>
+      <div style="flex:1;border:4px dashed var(--g);background:var(--gl);border-radius:18px;padding:24px 30px;font-size:30px;font-weight:900;color:var(--n)">共同の基本計画</div>
+    </div>
+    <div class="a pop" style="--d:1.6;align-self:flex-start;font-size:30px;font-weight:900;color:var(--gd)">▼ 足りないのは、この2つ</div>
+  </div>
+  <div class="src">要件を満たすかどうかは国の審査による</div>
+  <aside class="notes">土台はすでにあります。府市一体条例で、副首都推進局などは府と市の共同設置になっています。足りないのは、連携協約そのものと、共同の基本計画の2つです。</aside>
+</section>
+
+<section class="slide" data-title="協約を守らせる仕組みが、5つある">
+  <div class="kick a">政策1 「協約は壊れやすい」への答え</div>
+  <h2 class="t a" style="--d:.1">協約を守らせる仕組みが、<span class="mk">5つ</span>ある</h2>
+  <div style="margin-top:40px">
+    <div class="li a lf" style="--d:.3"><div class="b">1</div><div>結ぶ・変える・やめる、すべてに議会の議決<small>地方自治法 第252条の2 第2〜4項</small></div></div>
+    <div class="li a lf" style="--d:.5"><div class="b">2</div><div>結んだ団体は、役割を果たす措置を執る義務<small>同条 第6項</small></div></div>
+    <div class="li a lf" style="--d:.7"><div class="b">3</div><div>もめたら、自治紛争処理委員が解決策を示す<small>同条 第7項</small></div></div>
+  </div>
+  <aside class="notes">協約は壊れやすいのでは、という声への答えです。結ぶのも、変えるのも、やめるのも議会の議決が要ります。結んだ団体には措置を執る義務があり、もめたときは自治紛争処理委員が解決策を示します。</aside>
+</section>
+
+<section class="slide" data-title="さらに、協議の義務と指定の解除">
+  <div class="kick a">政策1 「協約は壊れやすい」への答え</div>
+  <h2 class="t a" style="--d:.1">さらに、協議の義務と<span class="mk">指定の解除</span></h2>
+  <div style="margin-top:40px">
+    <div class="li a lf" style="--d:.3"><div class="b">4</div><div>調整会議の協議に応じる義務。調わなければ総務大臣の勧告<small>同法 第252条の21の2 第6項、第252条の21の3</small></div></div>
+    <div class="li g a lf" style="--d:.5"><div class="b">5</div><div>要件を欠けば、副首都の指定が解除されることも<small>副首都法 第18条第6項</small></div></div>
+  </div>
+  <div class="lead a" style="--d:.9;margin-top:40px">これが、府と市に協約を<b class="nv">守らせる力</b>になります。</div>
+  <aside class="notes">さらに、調整会議での協議に応じる義務があり、調わなければ総務大臣の勧告を求められます。要件を欠けば副首都の指定が解除されることもあり、これが協約を守らせる力になります。</aside>
+</section>
+
+<section class="slide" data-title="指定の解除は、特別区の道でも同じ">
+  <div class="kick a">政策1 指定の解除</div>
+  <h2 class="t a" style="--d:.1">指定の解除は、<span class="mk" style="--md:0.7">特別区の道でも同じ</span></h2>
+  <div class="row nvy" style="margin-top:56px;align-items:stretch;gap:36px">
+    <div class="card  a lf" style="--d:0.3;flex:1;padding:44px 40px;min-height:330px"><div style="font-size:28px;font-weight:900;opacity:.85">連携協約の道</div><div style="font-size:44px;font-weight:900;line-height:1.45;margin-top:24px">要件を欠けば<br>解除されうる</div><div style="font-size:26px;font-weight:500;line-height:1.7;margin-top:20px"></div></div>
+    <div class="a pop" style="--d:.7;align-self:center;font-size:80px;font-weight:900;color:var(--g)">＝</div>
+    <div class="card gr a rt" style="--d:0.5;flex:1;padding:44px 40px;min-height:330px"><div style="font-size:28px;font-weight:900;opacity:.85">特別区の道</div><div style="font-size:44px;font-weight:900;line-height:1.45;margin-top:24px">要件を欠けば<br>解除されうる</div><div style="font-size:26px;font-weight:500;line-height:1.7;margin-top:20px"></div></div>
+  </div>
+  <div class="lead a" style="--d:1.2;margin-top:44px">特別区にすれば取り消されない、とは言えません。</div>
+  <div class="src">副首都法 第18条第6項</div>
+  <aside class="notes">この解除の規定は、特別区の道で指定を受けた場合にも当てはまります。法律は、どの道で指定を受けたかで分けていません。特別区にすれば指定が取り消されることはない、とは言えないのです。</aside>
+</section>
+
+<section class="slide" data-title="2年9か月は、府も連携協約で担う">
+  <div class="kick a">政策1 「制度の安定性」という理由</div>
+  <h2 class="t a" style="--d:.1">特別区でなくても、<span class="mk" style="--md:0.7">副首都は担える</span></h2>
+  <div style="margin-top:50px">
+    <div class="li a lf" style="--d:0.3"><div class="b">1</div><div>北海道・愛知・福岡は、連携協約を想定</div></div>
+    <div class="li g a lf" style="--d:0.6"><div class="b">2</div><div>大阪府も、2年9か月の副首都を連携協約で担う方針<small>2028年4月から、特別区ができるまで</small></div></div>
+  </div>
+  <div class="lead a" style="--d:1.1;margin-top:44px">府の方針も、<b class="nv">連携協約で副首都を担えること</b>が前提です。</div>
+  <aside class="notes">協定書案は、特別区を選ぶ理由に「政治情勢に左右されない制度の安定性」を挙げています。しかし、北海道・愛知・福岡は連携協約を想定しています。大阪府の方針も、特別区ができるまでの2年9か月、連携協約で副首都を担えることを前提にしています。</aside>
+</section>
+
+<section class="slide dark pol" data-title="選ぶのは大阪市民" data-dark>
+  <div class="pn"><div class="no a pop">2</div><div class="lb a lf" style="--d:.2">政策2 大阪都構想</div></div>
+  <div class="pt a" style="--d:.4">選ぶのは大阪市民</div>
+  <div class="ps a" style="--d:.7">取り返しのつく道を</div>
+  <aside class="notes">政策2は、大阪都構想についてです。選ぶのは大阪市民。取り返しのつく道を選びます。</aside>
+</section>
+
+<section class="slide" data-title="元に戻せるか、戻せないか">
+  <div class="kick a">政策2 取り返しのつく道</div>
+  <h2 class="t a" style="--d:.1">元に戻せるか、戻せないか</h2>
+  <div class="row" style="margin-top:60px;gap:40px">
+    <div class="card a lf" style="--d:.3;flex:1;text-align:center;padding:40px">
+      <svg width="200" height="200" viewBox="0 0 200 200"><g><path d="M100 30 A70 70 0 1 1 30 100" fill="none" stroke="#043E80" stroke-width="18" stroke-linecap="round"/><polygon points="100,6 130,30 100,54" fill="#043E80"/></g></svg>
+      <div style="font-size:44px;font-weight:900;color:var(--n);margin-top:20px">連携協約</div>
+      <div style="font-size:32px;font-weight:700;margin-top:10px">議会の議決で<span class="mk" style="--md:1">見直せる</span></div>
+    </div>
+    <div class="card gr a rt" style="--d:.6;flex:1;text-align:center;padding:40px">
+      <svg width="200" height="200" viewBox="0 0 200 200"><path class="a draw" style="--d:1" pathLength="1" d="M20 100 H150" stroke="#6b7280" stroke-width="18" fill="none"/><polygon class="a pop" style="--d:1.8" points="140,70 180,100 140,130" fill="#6b7280"/><rect class="a pop" style="--d:2" x="184" y="30" width="12" height="140" fill="#4b5563"/></svg>
+      <div style="font-size:44px;font-weight:900;margin-top:20px;color:#374151">大阪市の廃止</div>
+      <div style="font-size:32px;font-weight:700;margin-top:10px"><span class="chip gr" style="font-size:32px">元に戻せない</span></div>
+    </div>
+  </div>
+  <aside class="notes">連携協約なら、議会の議決で見直せます。しかし、いったん大阪市を廃止すると、元に戻せません。</aside>
+</section>
+
+<section class="slide" data-title="特別区を市に戻す手続きは、ない">
+  <div class="kick a">政策2 「制度として固定できる」への答え</div>
+  <h2 class="t a" style="--d:.1">特別区を市に戻す手続きは、<span class="mk" style="--md:0.7">ない</span></h2>
+  <svg viewBox="0 0 1380 330" width="1380" height="330" style="margin-top:44px">
+    <g class="a pop" style="--d:.2"><rect x="80" y="70" width="360" height="190" rx="26" fill="#043E80"/><text x="260" y="182" text-anchor="middle" font-size="50" font-weight="900" fill="#fff">大阪市</text></g>
+    <g class="a pop" style="--d:.9" fill="#9ca3af"><rect x="940" y="70" width="172" height="90" rx="12"/><rect x="1128" y="70" width="172" height="90" rx="12"/><rect x="940" y="172" width="172" height="90" rx="12"/><rect x="1128" y="172" width="172" height="90" rx="12"/><g fill="#fff" font-size="30" font-weight="900" text-anchor="middle"><text x="1026" y="126">特別区</text><text x="1214" y="126">特別区</text><text x="1026" y="228">特別区</text><text x="1214" y="228">特別区</text></g></g>
+    <path class="a draw" style="--d:.5" pathLength="1" d="M460 110 H880" stroke="#6b7280" stroke-width="12" fill="none"/><polygon class="a pop" style="--d:1.2" points="876,84 920,110 876,136" fill="#6b7280"/>
+    <g class="a fd" style="--d:1.5"><path d="M500 220 H920" stroke="#d1d5db" stroke-width="12" stroke-dasharray="20 14"/><polygon points="504,194 460,220 504,246" fill="#d1d5db"/></g>
+    <g class="a zoom" style="--d:1.8"><path d="M660 180 L740 260 M740 180 L660 260" stroke="#c99400" stroke-width="16"/></g>
+  </svg>
+  <div class="lead a" style="--d:1.9;margin-top:44px">元に戻せない＝<b class="nv">将来の市民が選び直せない</b>、ということ。</div>
+  <div class="src">大都市法には、特別区を市に戻す手続きがない</div>
+  <aside class="notes">元に戻せないからこそ、改革の成果を固定できる、という説明もあります。しかしそれは、将来の市民が選び直せないということです。大都市法には、特別区を市に戻す手続きがありません。戻すための法律を将来つくるという考えにも、できる保証はありません。</aside>
+</section>
+
+<section class="slide" data-title="特別区の設置には、これだけかかる">
+  <div class="kick a">政策2 特別区の設置にかかる費用</div>
+  <h2 class="t a" style="--d:.1">特別区の設置には、これだけかかる</h2>
+  <div class="row" style="margin-top:70px;gap:40px">
+    <div class="a pop" style="--d:.3;flex:1;background:var(--n);color:#fff;border-radius:30px;padding:50px;text-align:center">
+      <div style="font-size:34px;font-weight:700;color:var(--g)">初期費用</div>
+      <div style="margin-top:16px"><span style="font-size:40px;font-weight:700">約</span><span class="mo" style="font-size:180px;font-weight:900;line-height:1">624</span><span style="font-size:56px;font-weight:900">億円</span></div>
+    </div>
+    <div class="a pop" style="--d:.6;flex:1;background:var(--nl);color:var(--n);border-radius:30px;padding:50px;text-align:center">
+      <div style="font-size:34px;font-weight:700;color:var(--gd)">ランニングコスト</div>
+      <div style="margin-top:16px"><span style="font-size:40px;font-weight:700">約</span><span class="mo" style="font-size:180px;font-weight:900;line-height:1">80</span><span style="font-size:56px;font-weight:900">億円</span></div>
+    </div>
+  </div>
+  <div class="src">出典：副首都・大阪にふさわしい大都市制度協議会 説明資料（試算）</div>
+  <aside class="notes">特別区の設置には、初期費用が約624億円、ランニングコストが約80億円かかると試算されています。</aside>
+</section>
+
+<section class="slide" data-title="副首都の中身が決まる前に、住民投票？">
+  <div class="kick a">政策2 急ぐ必要はない</div>
+  <h2 class="t a" style="--d:0.09">副首都の<span style="--md:0.64" class="mk">中身が決まる前</span>に、住民投票？</h2>
+  <svg viewBox="0 0 1380 400" width="1380" height="400" style="margin-top:30px">
+    <path class="a draw" style="--d:0.27;--du:1.4s" pathLength="1" d="M40 200 H1340" stroke="#043E80" stroke-width="12" fill="none"/>
+    <g class="a pop" style="--d:0.64"><circle cx="250" cy="200" r="40" fill="#6b7280"/></g>
+    <g class="a up" style="--d:0.73"><text x="250" y="120" text-anchor="middle" font-size="36" font-weight="900" fill="#4b5563">2027年4月</text><text x="250" y="290" text-anchor="middle" font-size="30" font-weight="900" fill="#4b5563">住民投票</text><text x="250" y="330" text-anchor="middle" font-size="22" fill="#6b7280">（協議会の日程表）</text></g>
+    <g class="a pop" style="--d:1.0"><circle cx="760" cy="200" r="34" fill="#043E80"/></g>
+    <g class="a up" style="--d:1.1"><text x="760" y="120" text-anchor="middle" font-size="36" font-weight="900" fill="#043E80">2027年10月まで</text><text x="760" y="290" text-anchor="middle" font-size="30" font-weight="900" fill="#043E80">国の基本方針</text></g>
+    <g class="a pop" style="--d:1.37"><circle cx="1180" cy="200" r="34" fill="#043E80"/></g>
+    <g class="a up" style="--d:1.46"><text x="1180" y="120" text-anchor="middle" font-size="36" font-weight="900" fill="#043E80">2028年4月頃</text><text x="1180" y="290" text-anchor="middle" font-size="30" font-weight="900" fill="#043E80">副首都整備方針</text></g>
+    <g class="a fd" style="--d:1.83"><rect x="560" y="345" width="820" height="50" rx="25" fill="#fff4d1"/><text x="970" y="379" text-anchor="middle" font-size="26" font-weight="700" fill="#043E80">国の機能・拠点・支援＝副首都の「中身」が決まる</text></g>
+  </svg>
+  <div class="note a" style="--d:2.1;font-size:24px">協定書（案）自身も、示した副首都の姿は「国との協議・調整が整ったものではない」としています。</div>
+  <aside class="notes">協議会の日程表は、住民投票を2027年4月に置いています。一方、副首都の中身が決まるのは、国の基本方針が2027年10月まで、整備方針が2028年4月頃です。中身が決まる前に、取り返しのつかない選択を急ぐ必要はありません。</aside>
+</section>
+
+<section class="slide" data-title="協定書に書いても、すべてに法的効果があるわけではない">
+  <div class="kick a">政策2 協定書の効力</div>
+  <h2 class="t a" style="--d:.1">協定書に書けば、すべて決まる？</h2>
+  <div class="row nvy" style="margin-top:56px;align-items:stretch;gap:36px">
+    <div class="card n a lf" style="--d:0.3;flex:1;padding:44px 40px;min-height:330px"><div style="font-size:28px;font-weight:900;opacity:.85">大都市法上の直接の効果がある</div><div style="font-size:40px;font-weight:900;line-height:1.45;margin-top:24px">議員定数・区割り<br>財産処分<br>事務の承継</div><div style="font-size:26px;font-weight:500;line-height:1.7;margin-top:20px"></div></div>
+    
+    <div class="card gr a rt" style="--d:0.7;flex:1;padding:44px 40px;min-height:330px"><div style="font-size:28px;font-weight:900;opacity:.85">それ以外の事項</div><div style="font-size:38px;font-weight:900;line-height:1.45;margin-top:24px">「府市間の合意として<br>記載されたもの」</div><div style="font-size:26px;font-weight:500;line-height:1.7;margin-top:20px">副首都の姿も、住民への還元策も、直接の効果は生じません。</div></div>
+  </div>
+  <div class="src">藤井総務大臣の答弁（参議院総務委員会、2026-12-17）</div>
+  <aside class="notes">協定書に書かれたことが、すべて同じ効力を持つわけではありません。藤井総務大臣は、議員定数や区割り、財産処分、事務の承継以外の事項は、記載されたことのみで大都市法上の直接の効果が生じるものではないと答弁しました。副首都の姿も、住民への還元策も、書かれただけでは直接の効果は生じません。</aside>
+</section>
+
+<section class="slide" data-title="特別区にすると、交付税はマイナスの見込み">
+  <div class="kick a">政策2 制度を変えても、お金は増えない</div>
+  <h2 class="t a" style="--d:.1">特別区にすると、交付税は<span class="mk" style="--md:0.7">マイナス</span>の見込み</h2>
+  <div class="row" style="margin-top:40px;gap:70px;align-items:flex-start">
+    <div style="width:640px;border-top:8px solid var(--n);display:flex;justify-content:space-around;align-items:flex-start">
+      <div style="width:290px;text-align:center"><div class="a growd" style="--d:.4;height:126px;margin:0 35px;background:#9ca3af;border-radius:0 0 16px 16px"></div><div class="a fd" style="--d:.9;font-size:40px;font-weight:900;color:var(--gr);margin-top:10px;white-space:nowrap">年<span class="mo" style="font-size:60px">244</span>億円</div></div>
+      <div style="width:290px;text-align:center"><div class="a growd" style="--d:.7;height:380px;margin:0 35px;background:var(--n);border-radius:0 0 16px 16px"></div><div class="a fd" style="--d:1.4;font-size:40px;font-weight:900;color:var(--n);margin-top:10px;white-space:nowrap">年<span class="mo" style="font-size:60px">737</span>億円</div></div>
+    </div>
+    <div style="flex:1">
+      <div class="a rt" style="--d:1.1;font-size:36px;font-weight:900;color:var(--n);line-height:1.6">府と特別区を一つとみなす<br>「合算算定」の影響</div>
+      <div class="a rt" style="--d:1.3;font-size:28px;margin-top:14px">2031〜2037年度、年244億〜737億円</div>
+      <div class="card g a rt" style="--d:1.6;margin-top:36px;font-size:30px;font-weight:700;line-height:1.6;color:var(--n)">2035年度まで財源対策が必要<br>（2031年度は380億円）</div>
+    </div>
+  </div>
+  <div class="src">大都市制度協議会 説明資料 財シ-28（府の試算）</div>
+  <aside class="notes">特別区を設けると、地方交付税は、府と特別区を一つの団体とみなす「合算算定」になります。府の試算も、その影響を2031年度から2037年度に、年244億円から737億円のマイナスと見込み、2035年度までは財源対策が要るとしています。</aside>
+</section>
+
+<section class="slide" data-title="財政試算は、前提がそろっていない">
+  <div class="kick a">政策2 制度を変えても、お金は増えない</div>
+  <h2 class="t a" style="--d:.1">財政の試算は、<span class="mk" style="--md:0.7">前提がそろっていない</span></h2>
+  <div class="row nvy" style="margin-top:56px;align-items:stretch;gap:36px">
+    <div class="card gr a lf" style="--d:0.3;flex:1;padding:44px 40px;min-height:330px"><div style="font-size:28px;font-weight:900;opacity:.85">特別区を設置する場合</div><div style="font-size:44px;font-weight:900;line-height:1.45;margin-top:24px">成長戦略<br>実現ケース2</div><div style="font-size:26px;font-weight:500;line-height:1.7;margin-top:20px">名目成長率 3％程度</div></div>
+    <div class="a pop" style="--d:.7;align-self:center;font-size:80px;font-weight:900;color:var(--g)">≠</div>
+    <div class="card  a rt" style="--d:0.5;flex:1;padding:44px 40px;min-height:330px"><div style="font-size:28px;font-weight:900;opacity:.85">設置しない場合</div><div style="font-size:44px;font-weight:900;line-height:1.45;margin-top:24px">現状投影<br>ケース</div><div style="font-size:26px;font-weight:500;line-height:1.7;margin-top:20px"></div></div>
+  </div>
+  <div class="lead a" style="--d:1.2;margin-top:44px">成長率の差は、試算の結果ではなく<b class="nv">はじめに置いた前提</b>。同じ前提で比べ直すべきです。</div>
+  <div class="src">大都市制度協議会 説明資料 財シ-13</div>
+  <aside class="notes">財政シミュレーションは、特別区を設置する場合は名目成長率3パーセント程度の成長戦略実現ケース2、設置しない場合は現状投影ケースと、前提をそろえずに比べています。この差は、試算の結果ではなく、はじめに置いた前提です。同じ前提で比べ直さなければ、制度の損得は分かりません。</aside>
+</section>
+
+<section class="slide" data-title="大阪市の主な税が、府の税になる">
+  <div class="kick a">政策2 制度を変えても、お金は増えない</div>
+  <h2 class="t a" style="--d:.1">大阪市の主な税が、<span class="mk" style="--md:0.7">府の税</span>になる</h2>
+  <div class="steps">
+    <div class="step a lf" style="--d:.3">固定資産税<br>法人市民税など</div>
+    <div class="step a lf" style="--d:.6;background:var(--grl)">府の税に</div>
+    <div class="step last a lf" style="--d:.9"><span><span class="mo" style="font-size:52px;font-weight:900">75.1</span>％</span>特別区に交付金</div>
+  </div>
+  <div class="lead a" style="--d:1.4;margin-top:44px">特別区が自ら課税するのは、個人住民税・たばこ税・軽自動車税など。</div>
+  <div class="src">協定書（案）。75.1％は令和5〜7年度の平均の場合</div>
+  <aside class="notes">特別区になると、固定資産税や法人市民税などは府の税になり、その75.1パーセントが、財政調整交付金として特別区に配られます。特別区が自ら課税するのは、個人住民税、たばこ税、軽自動車税などです。</aside>
+</section>
+
+<section class="slide" data-title="住民投票を、統一地方選挙と重ねない">
+  <div class="kick a">住民投票の日程</div>
+  <h2 class="t a" style="--d:.1">住民投票を、統一地方選挙と<span class="mk" style="--md:0.7">重ねない</span></h2>
+  <div style="position:relative;height:250px;margin-top:50px">
+    <div class="a lf abs" style="--d:.3;left:120px;top:0;width:640px;height:110px;border-radius:20px;background:var(--n);color:#fff;display:flex;align-items:center;justify-content:center;font-size:38px;font-weight:900">統一地方選挙</div>
+    <div class="a rt abs" style="--d:.5;left:480px;top:130px;width:640px;height:110px;border-radius:20px;background:var(--g);color:var(--n);display:flex;align-items:center;justify-content:center;font-size:38px;font-weight:900">住民投票</div>
+    <div class="a fd abs" style="--d:1.1;left:480px;top:-14px;width:280px;height:268px;border:5px dashed var(--gr);border-radius:20px"></div>
+    <div class="a pop abs" style="--d:1.3;left:800px;top:26px;font-size:32px;font-weight:900;color:var(--gr)">重なると…</div>
+  </div>
+  <div style="margin-top:10px"><div class="li a lf" style="--d:1.4"><div class="b">1</div><div>目的も性質も異なり、混乱を招く</div></div><div class="li a lf" style="--d:1.6"><div class="b">2</div><div>選挙の政治活動の規制が、住民投票運動にも及ぶ</div></div></div>
+  <div class="src">声明（2026-12-19）</div>
+  <aside class="notes">統一地方選挙と住民投票の同日実施や、期間の重複に反対します。目的も性質も異なる選挙と投票を同時に行うことは、混乱を招きます。さらに、公職選挙法による政治活動の規制が、政党などの住民投票運動にも及ぶことになります。</aside>
+</section>
+
+<section class="slide" data-title="重ねないことは、国会や総務省も求めている">
+  <div class="kick a">住民投票の日程</div>
+  <h2 class="t a" style="--d:.1">重く受け止めるべき、<span class="mk" style="--md:0.7">3つの動き</span></h2>
+  <div style="margin-top:50px">
+    <div class="li a lf" style="--d:0.3"><div class="b">1</div><div>総務省の通知<small>2026-10-30</small></div></div>
+    <div class="li a lf" style="--d:0.55"><div class="b">2</div><div>国会の附帯決議<small>参議院 政治改革に関する特別委員会（2026-11-06）</small></div></div>
+    <div class="li g a lf" style="--d:0.8"><div class="b">3</div><div>同日実施を避けるよう求める陳情の採択<small>大阪市会 財政総務委員会（2026-12-04）</small></div></div>
+  </div>
+  <aside class="notes">総務省は投票と選挙の期日について通知を出し、国会では附帯決議が行われました。大阪市会の委員会でも、同日実施を避けるよう求める陳情が採択されています。その趣旨と重みを、十分に受け止めるべきです。</aside>
+</section>
+
+<section class="slide" data-title="重なった場合に備え、緊急立法に取り組む">
+  <div class="kick a">住民投票の日程</div>
+  <h2 class="t a" style="--d:.1">重なった場合に備え、<span class="mk" style="--md:0.7">緊急立法</span>へ</h2>
+  <div class="steps">
+    <div class="step a lf" style="--d:.3"><div class="sn">いつ</div>年明けの<br>通常国会</div>
+    <div class="step a lf" style="--d:.55"><div class="sn">何を</div>大都市法の<br>改正</div>
+    <div class="step last a lf" style="--d:.8"><div class="sn">どうする</div>政治活動の規制との<br>調整規定</div>
+  </div>
+  <div class="lead a" style="--d:1.3;margin-top:44px">憲法改正の国民投票法（第108条）と同じように、<b class="nv">訴える自由</b>を守ります。</div>
+  <aside class="notes">重複した場合に備え、住民の権利を守る手立ても用意します。大都市法を改正し、憲法改正の国民投票法と同じように、公職選挙法の政治活動の規制との調整規定を設ける。この緊急立法に、年明けの通常国会で取り組みます。</aside>
+</section>
+
+<section class="slide dark pol" data-title="特別市の制度化に取り組む" data-dark>
+  <div class="pn"><div class="no a pop">3</div><div class="lb a lf" style="--d:.2">政策3 特別市</div></div>
+  <div class="pt a" style="--d:.4">二重行政を解消する新しい選択肢、<br>特別市の制度化に取り組む</div>
+  <div class="ps a" style="--d:.7">大阪市は、なくすのではなく、強くする</div>
+  <aside class="notes">政策3。二重行政を解消する新しい選択肢として、特別市の制度化に取り組みます。大阪市は、なくすのではなく、強くします。</aside>
+</section>
+
+<section class="slide" data-title="国民民主党には、対案がある。">
+  <div class="kick a">政策3 都構想と特別市</div>
+  <h2 class="t a" style="--d:.1">国民民主党には、<span class="mk" style="--md:0.7">対案</span>がある。</h2>
+  <div class="row" style="margin-top:36px;gap:32px">
+    <div class="a lf" style="--d:0.3;flex:1;border-radius:24px;overflow:hidden;background:var(--grl)"><div style="background:#5f6670;color:#fff;font-size:28px;font-weight:900;padding:14px 32px">維新がめざすもの</div><div style="padding:22px 32px;color:#5f6670"><div style="font-size:60px;font-weight:900;line-height:1.2">都構想</div><div style="font-size:34px;font-weight:900;margin-top:8px">大阪市を、4つに分ける。</div><div style="display:flex;align-items:center;gap:14px;margin:22px 0"><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;width:230px"><div style="background:#6b7280;color:#fff;border-radius:8px;height:58px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900">特別区</div><div style="background:#6b7280;color:#fff;border-radius:8px;height:58px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900">特別区</div><div style="background:#6b7280;color:#fff;border-radius:8px;height:58px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900">特別区</div><div style="background:#6b7280;color:#fff;border-radius:8px;height:58px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900">特別区</div></div><div style="text-align:center;font-size:24px;font-weight:900">仕事<br><svg width="190" height="80" viewBox="0 0 190 80"><path class="a draw" style="--d:1" pathLength="1" d="M10 40 H150" stroke="#6b7280" stroke-width="12" fill="none"/><polygon class="a pop" style="--d:1.7" points="146,16 186,40 146,64" fill="#6b7280"/></svg></div><div style="width:170px;height:124px;border:5px solid currentColor;border-radius:14px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:900">大阪府</div></div><div style="font-size:29px;font-weight:900;line-height:1.6">広域の仕事は、府に集める。<br>特別区は、元に戻せない。</div></div></div>
+    <div class="a rt" style="--d:0.5;flex:1;border-radius:24px;overflow:hidden;background:var(--gl)"><div style="background:#043E80;color:#fff;font-size:28px;font-weight:900;padding:14px 32px">国民民主党の対案</div><div style="padding:22px 32px;color:#043E80"><div style="font-size:60px;font-weight:900;line-height:1.2">特別市</div><div style="font-size:34px;font-weight:900;margin-top:8px">大阪市は、分けない。</div><div style="display:flex;align-items:center;gap:14px;margin:22px 0"><div style="width:230px;height:124px;background:var(--g);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:42px;font-weight:900">特別市</div><div style="text-align:center;font-size:24px;font-weight:900">仕事<br><svg width="190" height="80" viewBox="0 0 190 80"><path class="a draw" style="--d:1" pathLength="1" d="M180 40 H40" stroke="#043E80" stroke-width="12" fill="none"/><polygon class="a pop" style="--d:1.7" points="44,16 4,40 44,64" fill="#043E80"/></svg></div><div style="width:170px;height:124px;border:5px solid currentColor;border-radius:14px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:900">大阪府</div></div><div style="font-size:29px;font-weight:900;line-height:1.6">府と市の仕事を、市に集める。<br>府は、広域と市町村の支援に集中。</div></div></div>
+  </div>
+  <aside class="notes">国民民主党には、対案があります。維新がめざす都構想は、大阪市を4つに分け、広域の仕事を府に集めるもの。特別区は、元に戻せません。私たちの対案、特別市は、大阪市を分けず、府と市の仕事を市に集めます。府は、広域と市町村の支援に集中します。</aside>
+</section>
+
+<section class="slide" data-title="府と市の仕事を、一つの市が担う">
+  <div class="kick a">政策3 二重行政についての考え方</div>
+  <h2 class="t a" style="--d:.1">府と市の仕事を、<span class="mk">一つの市</span>が担う</h2>
+  <div class="row" style="margin-top:100px;align-items:center;justify-content:center;gap:50px">
+    <div style="position:relative;width:480px;height:400px">
+      <div class="a fd" style="position:absolute;left:0;top:-50px;font-size:28px;font-weight:900;color:var(--gr)">二層（いま）</div>
+      <div class="a lf abs" style="--d:.3;left:0;top:0;width:360px;height:300px;border-radius:24px;background:rgba(188,208,234,.9);padding:24px;font-size:36px;font-weight:900;color:var(--n)">府の仕事</div>
+      <div class="a rt abs" style="--d:.5;left:120px;top:100px;width:360px;height:300px;border-radius:24px;background:rgba(4,62,128,.85);padding:24px;font-size:36px;font-weight:900;color:#fff;display:flex;align-items:flex-end;justify-content:flex-end">市の仕事</div>
+    </div>
+    <div class="a pop" style="--d:1;font-size:90px;color:var(--g);font-weight:900">➜</div>
+    <div style="position:relative;width:480px;height:400px">
+      <div class="a fd" style="--d:1.2;position:absolute;left:0;top:-50px;font-size:28px;font-weight:900;color:var(--gd)">一層（特別市）</div>
+      <div class="a pop abs" style="--d:1.3;left:0;top:0;width:480px;height:400px;border-radius:28px;background:var(--g);display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--n);box-shadow:0 20px 50px rgba(245,181,0,.35)">
+        <div style="font-size:56px;font-weight:900">大阪特別市</div>
+        <div style="font-size:30px;font-weight:700;margin-top:14px">府の仕事も、市の仕事も</div>
+      </div>
+    </div>
+  </div>
+  <div class="src">党の法案 第3条第1項</div>
+  <aside class="notes">大阪市が府の仕事も担う特別市になれば、大阪市の区域では府と市の仕事を一つの市が担うので、二重行政は起きにくくなります。</aside>
+</section>
+
+<section class="slide" data-title="4つに分けるのではなく、区域のまま強くする">
+  <div class="kick a">政策3 二重行政についての考え方</div>
+  <h2 class="t a" style="--d:.1">4つに分けるのではなく、区域のまま強くする</h2>
+  <div class="row" style="margin-top:56px;justify-content:center;gap:120px">
+    <div style="text-align:center">
+      <div style="position:relative;width:340px;height:340px;margin:0 auto">
+        <div class="a abs" style="--an:spl1;--du:1.2s;--d:.4;left:0;top:0;width:165px;height:165px;background:#9ca3af;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:28px;font-weight:900">特別区</div>
+        <div class="a abs" style="--an:spl2;--du:1.2s;--d:.4;right:0;top:0;width:165px;height:165px;background:#9ca3af;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:28px;font-weight:900">特別区</div>
+        <div class="a abs" style="--an:spl3;--du:1.2s;--d:.4;left:0;bottom:0;width:165px;height:165px;background:#9ca3af;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:28px;font-weight:900">特別区</div>
+        <div class="a abs" style="--an:spl4;--du:1.2s;--d:.4;right:0;bottom:0;width:165px;height:165px;background:#9ca3af;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:28px;font-weight:900">特別区</div>
+      </div>
+      <div class="a fd" style="--d:1.2;font-size:34px;font-weight:900;color:var(--gr);margin-top:30px">都構想：4つに分ける</div>
+    </div>
+    <div style="text-align:center">
+      <div class="a pop" style="--d:1.4;width:380px;height:380px;background:var(--g);border-radius:28px;display:flex;align-items:center;justify-content:center;color:var(--n);font-size:52px;font-weight:900;margin-top:-20px;box-shadow:0 20px 50px rgba(245,181,0,.35)">大阪特別市</div>
+      <div class="a fd" style="--d:1.8;font-size:34px;font-weight:900;color:var(--n);margin-top:12px">特別市：一つのまま強く</div>
+    </div>
+  </div>
+  <div class="src">法律上の手続きは指定都市の廃止。区域は分けず、一つの市のまま（党の法案 第2条第3項）</div>
+  <style>
+  @keyframes spl1{from{opacity:1;transform:translate(8px,8px)}to{opacity:1;transform:translate(-14px,-14px)}}
+  @keyframes spl2{from{opacity:1;transform:translate(-8px,8px)}to{opacity:1;transform:translate(14px,-14px)}}
+  @keyframes spl3{from{opacity:1;transform:translate(8px,-8px)}to{opacity:1;transform:translate(-14px,14px)}}
+  @keyframes spl4{from{opacity:1;transform:translate(-8px,-8px)}to{opacity:1;transform:translate(14px,14px)}}
+  </style>
+  <aside class="notes">大阪市を4つに分けるのではなく、大阪市の区域のまま強くする道です。法律上の手続きは指定都市の廃止ですが、区域は分けず、一つの市のままです。</aside>
+</section>
+
+<section class="slide" data-title="成長のための権限と財源を、大阪市に">
+  <div class="kick a">政策3 大阪の成長</div>
+  <h2 class="t a" style="--d:.1">成長のための権限と財源を、<span class="mk" style="--md:0.7">大阪市に</span></h2>
+  <div class="row nvy" style="margin-top:56px;align-items:stretch;gap:36px">
+    <div class="card gr a lf" style="--d:0.3;flex:1;padding:44px 40px;min-height:330px"><div style="font-size:28px;font-weight:900;opacity:.85">都構想</div><div style="font-size:40px;font-weight:900;line-height:1.45;margin-top:24px">権限・財源を府に移管</div><div style="font-size:26px;font-weight:500;line-height:1.7;margin-top:20px">成長の核への投資が分散される懸念</div></div>
+    
+    <div class="card g a rt" style="--d:0.6;flex:1;padding:44px 40px;min-height:330px"><div style="font-size:28px;font-weight:900;opacity:.85">特別市</div><div style="font-size:40px;font-weight:900;line-height:1.45;margin-top:24px">権限・財源を大阪市に<br>一元化</div><div style="font-size:26px;font-weight:500;line-height:1.7;margin-top:20px">財政調整の仕組みで、府域全体の発展も支える</div></div>
+  </div>
+  <div class="src">声明（2026-12-19）</div>
+  <aside class="notes">都構想では、成長への投資などの権限と財源が府に移り、投資が成長の核に集中せず、分散される懸念があります。特別市では、権限と財源が大阪市に一元化されます。加えて、財政調整の仕組みで、府域全体の発展も支えます。</aside>
+</section>
+
+<section class="slide" data-title="残しておけば、特別市を選ぶ道が残る">
+  <div class="kick a">政策3 選ぶのは大阪市民</div>
+  <h2 class="t a" style="--d:.1">残しておけば、特別市を選ぶ道が残る</h2>
+  <svg viewBox="0 0 1380 460" width="1380" height="460" style="margin-top:30px">
+    <g class="a pop" style="--d:.2"><rect x="20" y="170" width="280" height="120" rx="20" fill="#043E80"/><text x="160" y="243" text-anchor="middle" font-size="40" font-weight="900" fill="#fff">大阪市</text></g>
+    <path class="a draw" style="--d:.5" pathLength="1" d="M300 230 C420 230 420 90 560 90 H880" stroke="#f5b500" stroke-width="14" fill="none"/>
+    <path class="a draw" style="--d:.8" pathLength="1" d="M300 230 C420 230 420 370 560 370 H800" stroke="#9ca3af" stroke-width="14" fill="none"/>
+    <g class="a rt" style="--d:1.1"><text x="560" y="60" font-size="32" font-weight="900" fill="#c99400">残す</text><rect x="880" y="30" width="480" height="120" rx="20" fill="#fff4d1" stroke="#f5b500" stroke-width="4"/><text x="1120" y="85" text-anchor="middle" font-size="34" font-weight="900" fill="#043E80">将来、住民投票で</text><text x="1120" y="130" text-anchor="middle" font-size="34" font-weight="900" fill="#043E80">特別市を選べる</text></g>
+    <g class="a rt" style="--d:1.4"><text x="560" y="345" font-size="32" font-weight="900" fill="#6b7280">廃止する</text><rect x="800" y="310" width="20" height="120" fill="#4b5563"/><text x="850" y="385" font-size="38" font-weight="900" fill="#4b5563">その道は閉ざされる</text></g>
+  </svg>
+  <div class="note a" style="--d:1.7">党の法案は、特別市の住民投票を議会や首長の選挙と重ねないと定めています（第8条）。住民が制度の選択に向き合えるように。</div>
+  <aside class="notes">大阪市を残しておけば、将来、住民投票で特別市を選ぶ道が残ります。廃止すれば、その道は閉ざされます。</aside>
+</section>
+
+<section class="slide" data-title="特別市は、戦後すぐ法律にあった">
+  <div class="kick a">政策3 特別市の歴史</div>
+  <h2 class="t a" style="--d:.1">特別市は、<span class="mk" style="--md:0.7">戦後すぐ法律に</span>あった</h2>
+  <div class="row" style="margin-top:50px;gap:50px;align-items:center">
+    <div class="a pop" style="--d:.3;background:var(--n);color:#fff;border-radius:24px;padding:36px 44px;text-align:center"><div class="mo" style="font-size:92px;font-weight:900;color:var(--g);line-height:1.1">1947</div><div style="font-size:32px;font-weight:900">年5月</div></div>
+    <div class="a rt" style="--d:.5;font-size:44px;font-weight:900;color:var(--n);line-height:1.6">地方自治法に<br>「特別市」の規定</div>
+  </div>
+  <div class="row" style="margin-top:44px;gap:20px"><div class="a pop" style="--d:0.8;flex:1;background:var(--g);color:var(--n);border-radius:20px;padding:26px 0;text-align:center;font-size:42px;font-weight:900">大阪</div><div class="a pop" style="--d:0.92;flex:1;background:var(--nl);color:var(--n);border-radius:20px;padding:26px 0;text-align:center;font-size:42px;font-weight:900">京都</div><div class="a pop" style="--d:1.04;flex:1;background:var(--nl);color:var(--n);border-radius:20px;padding:26px 0;text-align:center;font-size:42px;font-weight:900">名古屋</div><div class="a pop" style="--d:1.16;flex:1;background:var(--nl);color:var(--n);border-radius:20px;padding:26px 0;text-align:center;font-size:42px;font-weight:900">横浜</div><div class="a pop" style="--d:1.28;flex:1;background:var(--nl);color:var(--n);border-radius:20px;padding:26px 0;text-align:center;font-size:42px;font-weight:900">神戸</div></div>
+  <div class="lead a" style="--d:1.6;margin-top:30px">この5市を、<b class="nv">府県の区域の外</b>に置く見込みでした。</div>
+  <aside class="notes">特別市は、新しい思いつきではありません。戦後まもない1947年5月、地方自治法に特別市の規定が置かれました。大阪・京都・名古屋・横浜・神戸の5市を、府県の区域の外に置く見込みでした。</aside>
+</section>
+
+<section class="slide" data-title="一度も使われないまま、廃止された">
+  <div class="kick a">政策3 特別市の歴史</div>
+  <h2 class="t a" style="--d:.1"><span class="mk" style="--md:0.7">一度も使われないまま</span>、廃止された</h2>
+  <div class="steps">
+    <div class="step a lf" style="--d:.3"><div class="sn">1947年</div>5府県が<br>強く反対</div>
+    <div class="step a lf" style="--d:.6"><div class="sn">1947年12月</div>府県全体の<br>住民投票が必要に</div>
+    <div class="step a lf" style="--d:.9;background:var(--grl)"><div class="sn">1956年</div>特別市の<br>規定を廃止</div>
+    <div class="step last a lf" style="--d:1.2"><div class="sn">代わりに</div>指定都市</div>
+  </div>
+  <div class="lead a" style="--d:1.6;margin-top:44px">大都市は<b class="nv">府県の中</b>にとどまり、移されたのは仕事の一部でした。</div>
+  <aside class="notes">しかし、5つの府県が強く反対しました。指定には、市民だけでなく、府県全体の住民投票が必要になりました。そして1956年、特別市は一度も使われないまま廃止され、代わりに指定都市が置かれました。大都市は府県の中にとどまり、移されたのは仕事の一部だけでした。</aside>
+</section>
+
+<section class="slide" data-title="指定都市は増えたが、二重行政は残った">
+  <div class="kick a">政策3 指定都市のいま</div>
+  <h2 class="t a" style="--d:.1">指定都市は増えても、<span class="mk" style="--md:0.7">二重行政は残った</span></h2>
+  <div class="row" style="margin-top:34px;gap:26px;align-items:flex-end;height:430px"><div style="flex:1;text-align:center"><div class="a fd" style="--d:0.8;font-size:50px;font-weight:900;color:var(--n)"><span class="mo">5</span>市</div><div class="a growy" style="--d:0.3;height:75px;background:var(--n);border-radius:12px 12px 0 0"></div><div style="font-size:26px;font-weight:700;color:#4b5563;margin-top:8px">1956年</div></div><div style="flex:1;text-align:center"><div class="a fd" style="--d:0.9;font-size:34px;font-weight:900;color:var(--n)"><span class="mo">6</span>市</div><div class="a growy" style="--d:0.4;height:90px;background:var(--nm);border-radius:12px 12px 0 0"></div><div style="font-size:26px;font-weight:700;color:#4b5563;margin-top:8px">1963年</div></div><div style="flex:1;text-align:center"><div class="a fd" style="--d:1.0;font-size:34px;font-weight:900;color:var(--n)"><span class="mo">9</span>市</div><div class="a growy" style="--d:0.5;height:135px;background:var(--nm);border-radius:12px 12px 0 0"></div><div style="font-size:26px;font-weight:700;color:#4b5563;margin-top:8px">1972年</div></div><div style="flex:1;text-align:center"><div class="a fd" style="--d:1.1;font-size:34px;font-weight:900;color:var(--n)"><span class="mo">10</span>市</div><div class="a growy" style="--d:0.6;height:150px;background:var(--nm);border-radius:12px 12px 0 0"></div><div style="font-size:26px;font-weight:700;color:#4b5563;margin-top:8px">1980年</div></div><div style="flex:1;text-align:center"><div class="a fd" style="--d:1.2;font-size:34px;font-weight:900;color:var(--n)"><span class="mo">12</span>市</div><div class="a growy" style="--d:0.7;height:180px;background:var(--nm);border-radius:12px 12px 0 0"></div><div style="font-size:26px;font-weight:700;color:#4b5563;margin-top:8px">1992年</div></div><div style="flex:1;text-align:center"><div class="a fd" style="--d:1.3;font-size:34px;font-weight:900;color:var(--n)"><span class="mo">13</span>市</div><div class="a growy" style="--d:0.8;height:195px;background:var(--nm);border-radius:12px 12px 0 0"></div><div style="font-size:26px;font-weight:700;color:#4b5563;margin-top:8px">2003年</div></div><div style="flex:1;text-align:center"><div class="a fd" style="--d:1.4;font-size:50px;font-weight:900;color:var(--n)"><span class="mo">20</span>市</div><div class="a growy" style="--d:0.9;height:300px;background:var(--g);border-radius:12px 12px 0 0"></div><div style="font-size:26px;font-weight:700;color:#4b5563;margin-top:8px">2012年</div></div></div>
+  <div class="lead a" style="--d:1.7;margin-top:28px">府県と市の仕事の重なりは、いまも課題です。</div>
+  <div class="src">総務省「指定都市一覧」など</div>
+  <aside class="notes">指定都市は、1956年の5市から、20市にまで増えました。しかし、府県と市の仕事の重なり、二重行政は残りました。</aside>
+</section>
+
+<section class="slide" data-title="人口が減る時代は、役割で分ける">
+  <div class="kick a">政策3 これからの大都市制度</div>
+  <h2 class="t a" style="--d:.1">人口が減る時代は、<span class="mk" style="--md:0.7">役割で分ける</span></h2>
+  <div class="row" style="margin-top:36px;gap:60px;align-items:stretch">
+    <div class="row" style="width:700px;gap:26px;align-items:flex-end;height:500px"><div style="flex:1;text-align:center"><div class="a fd" style="--d:0.8;font-size:34px;font-weight:900;color:var(--n);white-space:nowrap">1億2,806万人</div><div class="a growy" style="--d:0.3;height:350px;background:var(--n);border-radius:14px 14px 0 0;margin-top:6px"></div><div style="font-size:28px;font-weight:900;color:#4b5563;margin-top:8px">2010年</div><div style="font-size:22px;color:#4b5563;height:32px">国勢調査で最多</div></div><div style="flex:1;text-align:center"><div class="a fd" style="--d:1.0;font-size:34px;font-weight:900;color:var(--n);white-space:nowrap">1億2,380万人</div><div class="a growy" style="--d:0.5;height:338px;background:var(--n);border-radius:14px 14px 0 0;margin-top:6px"></div><div style="font-size:28px;font-weight:900;color:#4b5563;margin-top:8px">2024年</div><div style="font-size:22px;color:#4b5563;height:32px"></div></div><div style="flex:1;text-align:center"><div class="a fd" style="--d:1.2;font-size:34px;font-weight:900;color:var(--n);white-space:nowrap">8,700万人</div><div class="a growy" style="--d:0.7;height:237px;background:var(--g);border-radius:14px 14px 0 0;margin-top:6px"></div><div style="font-size:28px;font-weight:900;color:#4b5563;margin-top:8px">2070年</div><div style="font-size:22px;color:#4b5563;height:32px">推計</div></div></div>
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:28px"><div class="card g a rt" style="--d:1.4;padding:32px 36px"><div style="font-size:28px;font-weight:900;color:#4b5563">市長</div><div style="font-size:46px;font-weight:900;color:var(--n)">都市政策</div></div><div class="card a rt" style="--d:1.7;padding:32px 36px"><div style="font-size:28px;font-weight:900;color:#4b5563">知事</div><div style="font-size:46px;font-weight:900;color:var(--n);line-height:1.4">広域行政と<br>市町村の支え</div></div></div>
+  </div>
+  <div class="src">総務省統計局「日本の統計」、国立社会保障・人口問題研究所の中位推計（2023年公表）</div>
+  <aside class="notes">日本の人口は、2010年の1億2,806万人から、2024年には1億2,380万人に。2070年には、8,700万人になると推計されています。人口が減る時代は、どちらが上かではなく、役割で分ける。都市政策は市長が、広域行政と市町村の支えは知事が担う形です。</aside>
+</section>
+
+<section class="slide" data-title="特別市をつくる法案を、国会に提出済み">
+  <div class="kick a">政策3 特別市法案</div>
+  <h2 class="t a" style="--d:.1">特別市をつくる法案を、<span class="mk">国会に提出済み</span></h2>
+  <div class="row" style="margin-top:40px;gap:20px">
+    <div class="a pop chip n" style="--d:.3;font-size:26px;padding:10px 24px">衆第24号　2026-06-24 受理</div>
+    <div class="a pop chip n" style="--d:.45;font-size:26px;padding:10px 24px">参第20号　2026-07-15 提出</div>
+  </div>
+  <div class="row" style="margin-top:40px;gap:24px;flex-wrap:wrap">
+    <div class="card a up" style="--d:.6;width:calc(50% - 12px)"><div style="font-size:24px;color:var(--gd);font-weight:900">対象</div><div style="font-size:34px;font-weight:900;color:var(--n);margin-top:6px">人口100万以上の指定都市など</div></div>
+    <div class="card a up" style="--d:.75;width:calc(50% - 12px)"><div style="font-size:24px;color:var(--gd);font-weight:900">特別市</div><div style="font-size:34px;font-weight:900;color:var(--n);margin-top:6px">府県と市町村の仕事を一元的に</div></div>
+    <div class="card a up" style="--d:.9;width:calc(50% - 12px)"><div style="font-size:24px;color:var(--gd);font-weight:900">府県</div><div style="font-size:34px;font-weight:900;color:var(--n);margin-top:6px">市町村の補完・支援と広域に集中</div></div>
+    <div class="card g a up" style="--d:1.05;width:calc(50% - 12px)"><div style="font-size:24px;color:var(--gd);font-weight:900">お金</div><div style="font-size:34px;font-weight:900;color:var(--n);margin-top:6px">特別市と府県の財政調整制度</div></div>
+  </div>
+  <div class="src">第221回国会：参議院は未了、衆議院は閉会中審査</div>
+  <aside class="notes">国民民主党は、特別市の制度をつくる法案を、衆参両院に提出しました。衆議院では閉会中審査となり、参議院では未了となっています。対象は人口100万以上の指定都市など。特別市は府県と市町村の仕事を一元的に担い、府県との間で財政調整の制度をつくります。</aside>
+</section>
+
+<section class="slide" data-title="移行は、5つのステップで決まる">
+  <div class="kick a">政策3 特別市への移行（党の法案 第8条）</div>
+  <h2 class="t a" style="--d:.1">移行は、<span class="mk">5つのステップ</span>で決まる</h2>
+  <div class="steps" style="margin-top:80px">
+    <div class="step a lf" style="--d:.3;font-size:27px"><div class="sn">1</div>府県と市の<br>協議会で協議</div>
+    <div class="step a lf" style="--d:.5;font-size:27px"><div class="sn">2</div>それぞれの<br>議会の承認</div>
+    <div class="step a lf" style="--d:.7;font-size:27px;background:var(--gl)"><div class="sn">3</div>市の住民投票<br>（過半数）</div>
+    <div class="step a lf" style="--d:.9;font-size:27px"><div class="sn">4</div>共同で<br>申請</div>
+    <div class="step last a lf" style="--d:1.1;font-size:27px"><div class="sn">5</div>国会の<br>承認</div>
+  </div>
+  <div class="lead a" style="--d:1.5;margin-top:50px;text-align:center">最後に決めるのは、<b class="nv">大阪市民</b>。</div>
+  <aside class="notes">特別市への移行は、協議会での協議、それぞれの議会の承認、市の住民投票での過半数、共同での申請、そして国会の承認という5つのステップで決まります。</aside>
+</section>
+
+<section class="slide" data-title="全国の指定都市市長会も、特別市の創設をめざす">
+  <div class="kick a">政策3 全国の指定都市も</div>
+  <h2 class="t a" style="--d:.1">指定都市市長会も、<span class="mk" style="--md:0.7">特別市の創設</span>をめざす</h2>
+  <div class="a up card g" style="--d:.5;margin-top:60px;position:relative;padding:60px 60px 60px 130px">
+    <div class="mo abs" style="left:34px;top:10px;font-size:160px;font-weight:900;color:var(--g);line-height:1">“</div>
+    <div style="font-size:46px;font-weight:900;color:var(--n);line-height:1.6">新たな大都市制度『特別市』の<br>早期法制化を提案する</div>
+    <div style="font-size:26px;color:#5b6472;margin-top:24px">指定都市市長会の提言（2025年7月）</div>
+  </div>
+  <aside class="notes">特別市は、大阪だけの話ではありません。指定都市の市長でつくる指定都市市長会も、2025年7月の提言で、新たな大都市制度「特別市」の早期法制化を提案しています。</aside>
+</section>
+
+<section class="slide" data-title="国の地方制度調査会も、検討を続けている">
+  <div class="kick a">政策3 国の検討</div>
+  <h2 class="t a" style="--d:.1">国の地方制度調査会も、検討を続けている</h2>
+  <div class="row nvy" style="margin-top:56px;align-items:stretch;gap:36px">
+    <div class="card n a lf" style="--d:0.4;flex:1;padding:44px 40px;min-height:330px"><div style="font-size:28px;font-weight:900;opacity:.85">特別市の制度化には</div><div style="font-size:42px;font-weight:900;line-height:1.45;margin-top:24px">「一定の意義がある<br>と考えられる」</div><div style="font-size:26px;font-weight:500;line-height:1.7;margin-top:20px"></div></div>
+    
+    <div class="card gr a rt" style="--d:0.7;flex:1;padding:44px 40px;min-height:330px"><div style="font-size:28px;font-weight:900;opacity:.85">実効的な制度の構築には</div><div style="font-size:42px;font-weight:900;line-height:1.45;margin-top:24px">「なお課題がある<br>のではないか」</div><div style="font-size:26px;font-weight:500;line-height:1.7;margin-top:20px"></div></div>
+  </div>
+  <div class="lead a" style="--d:1.2;margin-top:44px">「特別市」以外の可能性も含め、<b class="nv">引き続き検討</b>へ。</div>
+  <div class="src">第34次地方制度調査会 中間報告（案、2026-12-14）</div>
+  <aside class="notes">国の第34次地方制度調査会の中間報告案も、特別市の制度化には一定の意義があると考えられるとしています。一方で、なお課題があるのではないかとして、特別市以外の可能性も含め、検討を続けるとしています。</aside>
+</section>
+
+<section class="slide" data-title="総務大臣も「議論が深められる段階」と答弁">
+  <div class="kick a">政策3 国の検討</div>
+  <h2 class="t a" style="--d:.1">総務大臣も、国会で答弁</h2>
+  <div class="a up card" style="--d:.5;margin-top:60px;position:relative;padding:60px 60px 60px 130px">
+    <div class="mo abs" style="left:34px;top:10px;font-size:160px;font-weight:900;color:var(--g);line-height:1">“</div>
+    <div style="font-size:46px;font-weight:900;color:var(--n);line-height:1.6">結論を得るべく引き続き<br>議論が深められる段階</div>
+    <div style="font-size:26px;color:#5b6472;margin-top:24px">藤井総務大臣（参議院総務委員会、2026-12-17）</div>
+  </div>
+  <div class="src">特別市の制度化の是非など、具体的な方向性についての答弁</div>
+  <aside class="notes">藤井総務大臣も、2026年12月17日の参議院総務委員会で、特別市の制度化の是非など具体的な方向性について、「結論を得るべく引き続き議論が深められる段階」だと答弁しました。</aside>
+</section>
+
+<section class="slide" data-title="2027年が、特別市の節目になる">
+  <div class="kick a">政策3 これからの展望</div>
+  <h2 class="t a" style="--d:.1"><span class="mk" style="--md:0.7">2027年</span>が、節目になる</h2>
+  <svg viewBox="0 0 1380 420" width="1380" height="420" style="margin-top:30px">
+    <path class="a draw" style="--d:.3" pathLength="1" d="M60 200 H1320" stroke="#043E80" stroke-width="14" fill="none"/>
+    <g class="a pop" style="--d:.7"><circle cx="380" cy="200" r="44" fill="#043E80"/></g>
+    <g class="a up" style="--d:.9"><text x="380" y="118" text-anchor="middle" font-size="46" font-weight="900" fill="#043E80">2027年1月頃</text><text x="380" y="312" text-anchor="middle" font-size="44" font-weight="900" fill="#1d2433">中間報告</text></g>
+    <g class="a pop" style="--d:1.2"><circle cx="980" cy="200" r="54" fill="#f5b500"/></g>
+    <g class="a up" style="--d:1.4"><text x="980" y="118" text-anchor="middle" font-size="46" font-weight="900" fill="#8a6500">2027年12月頃</text><text x="980" y="312" text-anchor="middle" font-size="44" font-weight="900" fill="#1d2433">最終答申</text></g>
+  </svg>
+  <div class="lead a" style="--d:1.7;margin-top:0">国の調査会が、特別市の<b class="nv">制度化に踏み込むか</b>が焦点です。</div>
+  <div class="src">第34次地方制度調査会 第10回専門小委員会 資料3（2026-10-14、審議の日程）</div>
+  <aside class="notes">これからの節目は2027年です。国の地方制度調査会は、1月頃に中間報告、12月頃に最終答申を出す予定です。特別市の制度化に踏み込むかどうかが、焦点になります。</aside>
+</section>
+
+<section class="slide" data-title="特別市を、副首都の要件に加える改正を">
+  <div class="kick a">政策3 副首都との関係</div>
+  <h2 class="t a" style="--d:.1">特別市を、<span class="mk">副首都の要件に加える</span>改正を</h2>
+  <div class="row" style="margin-top:60px;align-items:stretch;gap:30px">
+    <div class="card a lf" style="--d:.3;flex:1">
+      <div style="font-size:26px;font-weight:900;color:var(--gr)">いまの政令の要件</div>
+      <div style="margin-top:24px;font-size:34px;font-weight:900;line-height:1.9;color:var(--n)">(1) 特別区の設置<br>(2) 連携協約＋推進体制<br><span class="a pop" style="--d:1;display:inline-block;border:4px dashed var(--g);border-radius:12px;padding:0 16px;color:var(--gd)">(3) 特別市 ← 追加を</span></div>
+    </div>
+    <div class="card g a rt" style="--d:1.3;flex:1">
+      <div style="font-size:26px;font-weight:900;color:var(--gd)">与党の骨子案にも</div>
+      <div style="margin-top:30px;font-size:44px;font-weight:900;color:var(--n);line-height:1.5">「制度化された場合は、<br>『特別市』」</div>
+      <div style="font-size:20px;color:#6b7280;margin-top:24px">自民党・日本維新の会がまとめた副首都法の骨子案<br>（第22回副首都推進本部（大阪府市）会議 資料2、2026-04-08）</div>
+    </div>
+  </div>
+  <aside class="notes">いまの政令は、副首都の要件に特別市を書いていません。私たちは、特別市を要件に加える改正を求めます。与党の骨子案にも「制度化された場合は、特別市」と書かれていました。</aside>
+</section>
+
+<section class="slide" data-title="特別市になっても、副首都を続けられるように">
+  <div class="kick a">政策3 副首都との関係</div>
+  <h2 class="t a" style="--d:.1">特別市になっても、<span class="mk" style="--md:0.7">副首都を続ける</span></h2>
+  <div class="steps">
+    <div class="step a lf" style="--d:.3">特別市を<br>副首都の要件に</div>
+    <div class="step a lf" style="--d:.6">特別市へ移行</div>
+    <div class="step last a lf" style="--d:.9">府との連携協約で<br>副首都を存続</div>
+  </div>
+  <div class="src">声明（2026-12-19）</div>
+  <aside class="notes">特別市を副首都の要件に加えることで、特別市へ移ったあとも、府との連携協約によって副首都を存続できるようにします。</aside>
+</section>
+
+<section class="slide dark pol" data-title="府域全体を強くする" data-dark>
+  <div class="pn"><div class="no a pop">4</div><div class="lb a lf" style="--d:.2">政策4</div></div>
+  <div class="pt a" style="--d:.4">府域全体を強くする</div>
+  <aside class="notes">政策4。府域全体を強くします。</aside>
+</section>
+
+<section class="slide" data-title="府民の約3分の2は、大阪市の外に住んでいる">
+  <div class="kick a">政策4 府民の約3分の2は</div>
+  <h2 class="t a" style="--d:.1">府民の約<span class="mk">3分の2</span>は、大阪市の外に住んでいる</h2>
+  <div class="row" style="margin-top:40px;align-items:center;gap:80px">
+    <svg width="480" height="480" viewBox="0 0 480 480">
+      <circle cx="240" cy="240" r="170" fill="none" stroke="#043E80" stroke-width="80"/>
+      <circle class="dn" cx="240" cy="240" r="170" fill="none" stroke="#f5b500" stroke-width="80" pathLength="100" stroke-dasharray="67.8 100" transform="rotate(-90 240 240)"/>
+      <text x="240" y="225" text-anchor="middle" font-size="28" font-weight="700" fill="#5b6472">大阪府の人口</text>
+      <text x="240" y="280" text-anchor="middle" font-size="50" font-weight="900" fill="#043E80"><tspan class="mo">875.0</tspan>万人</text>
+    </svg>
+    <div>
+      <div class="a rt" style="--d:.8;display:flex;align-items:center;gap:20px"><span style="width:40px;height:40px;border-radius:8px;background:var(--g)"></span><span style="font-size:34px;font-weight:900">大阪市の外</span></div>
+      <div class="a rt" style="--d:.9;margin:6px 0 0 60px"><span class="mo" style="font-size:96px;font-weight:900;color:var(--gd)">593.3</span><span style="font-size:36px;font-weight:900">万人</span></div>
+      <div class="a rt" style="--d:1.2;display:flex;align-items:center;gap:20px;margin-top:30px"><span style="width:40px;height:40px;border-radius:8px;background:var(--n)"></span><span style="font-size:34px;font-weight:900">大阪市</span></div>
+      <div class="a rt" style="--d:1.3;margin:6px 0 0 60px"><span class="mo" style="font-size:96px;font-weight:900;color:var(--n)">281.6</span><span style="font-size:36px;font-weight:900">万人</span></div>
+    </div>
+  </div>
+  <div class="src">2026-11-01 推計人口（大阪府 8,749,552人／大阪市 2,816,321人）</div>
+  <aside class="notes">大阪府の人口約875万人のうち、大阪市は約281万6千人。府民の約3分の2、約593万3千人は、大阪市の外に住んでいます。</aside>
+</section>
+
+<section class="slide" data-title="財政調整制度で、府が市町村を支える">
+  <div class="kick a">政策4 特別市を選ぶ場合も</div>
+  <h2 class="t a" style="--d:.1"><span class="mk">財政調整制度</span>で、府が市町村を支える</h2>
+  <svg viewBox="0 0 1380 520" width="1380" height="520" style="margin-top:20px">
+    <g class="a pop" style="--d:.3"><rect x="60" y="170" width="340" height="180" rx="26" fill="#f5b500"/><text x="230" y="275" text-anchor="middle" font-size="44" font-weight="900" fill="#043E80">特別市</text></g>
+    <g class="a pop" style="--d:.5"><rect x="560" y="170" width="300" height="180" rx="26" fill="#043E80"/><text x="710" y="275" text-anchor="middle" font-size="48" font-weight="900" fill="#fff">府</text></g>
+    <path class="a draw" style="--d:.8" pathLength="1" d="M400 235 H555" stroke="#043E80" stroke-width="10" fill="none"/>
+    <path class="a draw" style="--d:1" pathLength="1" d="M560 290 H405" stroke="#f5b500" stroke-width="10" fill="none"/>
+    <g class="a fd" style="--d:1.1"><text x="480" y="160" text-anchor="middle" font-size="26" font-weight="900" fill="#043E80">財政調整</text></g>
+    <g fill="none" stroke-width="8" stroke="#043E80">
+      <path class="a draw" style="--d:1.3" pathLength="1" d="M860 260 C960 260 960 90 1060 90"/>
+      <path class="a draw" style="--d:1.4" pathLength="1" d="M860 260 H1060"/>
+      <path class="a draw" style="--d:1.5" pathLength="1" d="M860 260 C960 260 960 430 1060 430"/>
+    </g>
+    <g class="a rt" style="--d:1.7"><rect x="1060" y="45" width="290" height="90" rx="18" fill="#e7eef8"/><text x="1205" y="102" text-anchor="middle" font-size="32" font-weight="900" fill="#043E80">市町村</text></g>
+    <g class="a rt" style="--d:1.8"><rect x="1060" y="215" width="290" height="90" rx="18" fill="#e7eef8"/><text x="1205" y="272" text-anchor="middle" font-size="32" font-weight="900" fill="#043E80">市町村</text></g>
+    <g class="a rt" style="--d:1.9"><rect x="1060" y="385" width="290" height="90" rx="18" fill="#e7eef8"/><text x="1205" y="442" text-anchor="middle" font-size="32" font-weight="900" fill="#043E80">広域の仕事</text></g>
+    <text class="a fd" style="--d:2" x="960" y="500" text-anchor="middle" font-size="24" font-weight="700" fill="#5b6472">支え・補完</text>
+  </svg>
+  <div class="src">党の法案 第3条第2項、第11条第2号</div>
+  <aside class="notes">特別市を選ぶ場合も、府と特別市の間に財政調整制度をつくり、府が市町村の支えと広域の仕事に力を注げるようにします。</aside>
+</section>
+
+<section class="slide" data-title="府内の水道管の老朽化は、全国で最も高い">
+  <div class="kick a">政策4 たとえば水道</div>
+  <h2 class="t a" style="--d:.1">府内の水道管の老朽化は、<span class="mk">全国で最も高い</span></h2>
+  <div class="row" style="margin-top:30px;align-items:flex-end;gap:80px;height:520px;padding-left:120px">
+    <div style="text-align:center;width:240px">
+      <div class="mo a fd" style="--d:1;font-size:80px;font-weight:900;color:var(--gd)"><span>37.1</span>%</div>
+      <div class="a growy" style="--d:.3;height:340px;background:var(--g);border-radius:18px 18px 0 0"></div>
+      <div style="font-size:32px;font-weight:900;margin-top:14px;color:var(--n)">大阪府内</div>
+    </div>
+    <div style="text-align:center;width:240px">
+      <div class="mo a fd" style="--d:1.2;font-size:80px;font-weight:900;color:var(--gr)"><span>27.1</span>%</div>
+      <div class="a growy" style="--d:.5;height:248px;background:#9ca3af;border-radius:18px 18px 0 0"></div>
+      <div style="font-size:32px;font-weight:900;margin-top:14px;color:var(--gr)">全国平均</div>
+    </div>
+    <div class="a rt" style="--d:1.5;align-self:center;font-size:32px;line-height:1.7;font-weight:700">水道管の経年化率<br><span style="font-size:26px;color:#5b6472">（40年超、令和6年度）</span></div>
+  </div>
+  <div class="src">出典：大阪府・大阪府域全水道事業体「大阪府域水道の現状と課題」（2026-12-04）</div>
+  <aside class="notes">たとえば水道です。府内の水道管の経年化率は37.1パーセント。全国平均の27.1パーセントを上回り、全国で最も高い水準です。</aside>
+</section>
+
+<section class="slide" data-title="広域化（統合）は、まだ約半数">
+  <div class="kick a">政策4 たとえば水道</div>
+  <h2 class="t a" style="--d:.1">広域化（統合）は、まだ<span class="mk">約半数</span></h2>
+  <div style="margin-top:110px">
+    <div style="font-size:30px;font-weight:900;color:var(--n);margin-bottom:18px">大阪広域水道企業団による統合</div>
+    <div style="height:110px;background:var(--grl);border-radius:20px;overflow:hidden;position:relative">
+      <div class="a grow" style="--d:.4;--du:1.6s;width:50%;height:100%;background:var(--n);display:flex;align-items:center;padding-left:40px;color:#fff;font-size:44px;font-weight:900"><span class="mo" style="font-size:64px">19</span>&nbsp;団体</div>
+      <div class="a fd" style="--d:1.8;position:absolute;left:52%;top:0;height:100%;display:flex;align-items:center;font-size:34px;font-weight:900;color:var(--gr)">… 府内の約半数にとどまる</div>
+    </div>
+  </div>
+  <div class="src">出典：2026-12-04 要望時の配布資料</div>
+  <aside class="notes">大阪広域水道企業団による統合も19団体、府内の約半数にとどまっています。</aside>
+</section>
+
+<section class="slide" data-title="府と全水道事業体が、声をそろえて国へ">
+  <div class="kick a">政策4 2026年12月4日</div>
+  <h2 class="t a" style="--d:0.08">府と全水道事業体が、<span style="--md:0.59" class="mk">声をそろえて</span>国へ</h2>
+  <svg viewBox="0 0 1380 480" width="1380" height="480" style="margin-top:20px">
+    <g class="a lf" style="--d:0.17"><rect x="0" y="40" width="300" height="80" rx="16" fill="#043E80"/><text x="150" y="92" text-anchor="middle" font-size="34" font-weight="900" fill="#fff">大阪府</text></g>
+    <g class="a lf" style="--d:0.25"><rect x="0" y="150" width="300" height="80" rx="16" fill="#e7eef8"/><text x="150" y="202" text-anchor="middle" font-size="34" font-weight="900" fill="#043E80">大阪市</text></g>
+    <g class="a lf" style="--d:0.34"><rect x="0" y="260" width="300" height="80" rx="16" fill="#e7eef8"/><text x="150" y="312" text-anchor="middle" font-size="34" font-weight="900" fill="#043E80">堺市</text></g>
+    <g class="a lf" style="--d:0.42"><rect x="0" y="370" width="300" height="80" rx="16" fill="#e7eef8"/><text x="150" y="414" text-anchor="middle" font-size="26" font-weight="900" fill="#043E80">府域の全水道事業体</text></g>
+    <g fill="none" stroke="#f5b500" stroke-width="8">
+      <path class="a draw" style="--d:0.59" pathLength="1" d="M300 80 C450 80 450 245 580 245"/>
+      <path class="a draw" style="--d:0.67" pathLength="1" d="M300 190 C450 190 450 245 580 245"/>
+      <path class="a draw" style="--d:0.76" pathLength="1" d="M300 300 C450 300 450 245 580 245"/>
+      <path class="a draw" style="--d:0.84" pathLength="1" d="M300 410 C450 410 450 245 580 245"/>
+    </g>
+    <g class="a pop" style="--d:1.09"><circle cx="680" cy="245" r="100" fill="#f5b500"/><text x="680" y="238" text-anchor="middle" font-size="34" font-weight="900" fill="#043E80">連名で</text><text x="680" y="280" text-anchor="middle" font-size="34" font-weight="900" fill="#043E80">要望</text></g>
+    <path class="a draw" style="--d:1.34" pathLength="1" d="M780 245 H960" stroke="#043E80" stroke-width="12" fill="none"/>
+    <polygon class="a pop" style="--d:1.68" points="960,220 1000,245 960,270" fill="#043E80"/>
+    <g class="a rt" style="--d:1.76"><rect x="1020" y="130" width="340" height="90" rx="16" fill="#043E80"/><text x="1190" y="188" text-anchor="middle" font-size="34" font-weight="900" fill="#fff">国土交通省</text></g>
+    <g class="a rt" style="--d:1.85"><rect x="1020" y="270" width="340" height="90" rx="16" fill="#043E80"/><text x="1190" y="328" text-anchor="middle" font-size="34" font-weight="900" fill="#fff">財務省</text></g>
+  </svg>
+  <div class="lead a" style="--d:2.1;margin-top:0;font-size:30px">老朽管の耐震化と広域化へ、予算と補助の拡充を。<b class="nv">制度を組み替えず、つないで強くする</b>姿。</div>
+  <aside class="notes">2026年12月4日、大阪府と、大阪市・堺市を含む府域の全水道事業体が連名で、国土交通省と財務省に予算と補助の拡充を求めました。制度を組み替えずに声をそろえる。これが、つないで強くする姿です。</aside>
+</section>
+
+<section class="slide" data-title="大阪市の水道は、資金ショートの見通し">
+  <div class="kick a">政策4 大阪市の水道</div>
+  <h2 class="t a" style="--d:.1">大阪市の水道も、<span class="mk" style="--md:0.7">待ったなし</span></h2>
+  <svg viewBox="0 0 1380 400" width="1380" height="400" style="margin-top:40px">
+    <path class="a draw" style="--d:.3" pathLength="1" d="M60 190 H1320" stroke="#043E80" stroke-width="14" fill="none"/>
+    <g class="a pop" style="--d:.8"><circle cx="380" cy="190" r="44" fill="#f5b500"/></g>
+    <g class="a up" style="--d:1"><text x="380" y="110" text-anchor="middle" font-size="46" font-weight="900" fill="#043E80">2029年度</text><text x="380" y="300" text-anchor="middle" font-size="42" font-weight="900" fill="#1d2433">資金ショート</text></g>
+    <g class="a pop" style="--d:1.2"><circle cx="980" cy="190" r="44" fill="#6b7280"/></g>
+    <g class="a up" style="--d:1.4"><text x="980" y="110" text-anchor="middle" font-size="46" font-weight="900" fill="#4b5563">2030年度以降</text><text x="980" y="300" text-anchor="middle" font-size="42" font-weight="900" fill="#1d2433">経常赤字が続く</text></g>
+  </svg>
+  <div class="src">大阪市水道局「水道事業の収支見通し（2026年2月版）」</div>
+  <aside class="notes">大阪市の水道は、2029年度に資金ショート、2030年度以降は経常赤字が続く見通しです。制度の違いにかかわらず、向き合わなければならない課題です。</aside>
+</section>
+
+<section class="slide" data-title="制度を組み替えても、水道管の費用は減らない">
+  <div class="kick a">政策4 大阪市の水道</div>
+  <h2 class="t a" style="--d:.1">制度を組み替えても、費用は<span class="mk" style="--md:0.7">減らない</span></h2>
+  <div class="row nvy" style="margin-top:56px;align-items:stretch;gap:36px">
+    <div class="card gr a lf" style="--d:0.3;flex:1;padding:44px 40px;min-height:330px"><div style="font-size:28px;font-weight:900;opacity:.85">特別区を設置しても</div><div style="font-size:42px;font-weight:900;line-height:1.45;margin-top:24px">府がそのまま<br>一括して引き継ぐだけ</div><div style="font-size:26px;font-weight:500;line-height:1.7;margin-top:20px">管路の更新にかかる費用は、減りません。</div></div>
+    
+    <div class="card g a rt" style="--d:0.6;flex:1;padding:44px 40px;min-height:330px"><div style="font-size:28px;font-weight:900;opacity:.85">必要なのは</div><div style="font-size:56px;font-weight:900;line-height:1.45;margin-top:24px">更新の財源</div><div style="font-size:26px;font-weight:500;line-height:1.7;margin-top:20px">府と全水道事業体が、<br>そろって国に求めています。</div></div>
+  </div>
+  <div class="src">協定書（案）</div>
+  <aside class="notes">特別区を設置しても、大阪市の水道事業は大阪府がそのまま一括して引き継ぐだけです。管路の更新にかかる費用は、制度を組み替えても減りません。必要なのは更新の財源です。府と全水道事業体がそろって国に求めているのも、その財源です。</aside>
+</section>
+
+<section class="slide" data-title="広域の費用を負担するのは、特別区でも同じ区域の税">
+  <div class="kick a">政策4 「大阪市民だけが背負う」への答え</div>
+  <h2 class="t a" style="--d:.1">特別区にしても、元は<span class="mk" style="--md:0.7">同じ区域の税</span></h2>
+  <div class="steps">
+    <div class="step a lf" style="--d:.3">大阪市の区域で<br>集めた税</div>
+    <div class="step a lf" style="--d:.6;background:var(--grl)">府に配分</div>
+    <div class="step last a lf" style="--d:.9">大阪市が担っていた<br>広域の事業へ</div>
+  </div>
+  <div class="lead a" style="--d:1.4;margin-top:44px">税の出どころは、<b class="nv">もとの大阪市の区域</b>のままです。</div>
+  <div class="src">協定書（案）</div>
+  <aside class="notes">大阪市の広域の事業の費用を、大阪市民だけが背負っている、という指摘もあります。しかし協定書案でも、府に配分される財源は、大阪市が担っていた広域的な役割の事業に充てると定めています。その財源が、もとの大阪市の区域の税であることは変わりません。</aside>
+</section>
+
+<section class="slide" data-title="暮らしの課題に力を注ぐ。">
+  <div class="center">
+    <div class="a" style="font-size:44px;font-weight:700;color:var(--gr)">制度の組み替えより先に</div>
+    <div class="stmt a" style="--d:.5;margin-top:30px;font-size:80px"><span class="mk" style="--md:1.1">暮らしの課題</span>に力を注ぐ。</div>
+    <div class="a" style="--d:1;font-size:32px;margin-top:40px;font-weight:700;color:var(--n)">私たちは、国会でその実現を後押しします。</div>
+  </div>
+  <aside class="notes">制度の組み替えより先に、こうした暮らしの課題に力を注ぎます。私たちは、国会でその実現を後押しします。</aside>
+</section>
+
+<section class="slide dark pol" data-title="将来の関西州（道州制）も見すえる" data-dark>
+  <div class="pn"><div class="no a pop">5</div><div class="lb a lf" style="--d:.2">政策5</div></div>
+  <div class="pt a" style="--d:.4">将来の関西州（道州制）も<br>見すえる</div>
+  <aside class="notes">政策5。将来の関西州、道州制も見すえます。</aside>
+</section>
+
+<section class="slide" data-title="府県に代わって、より広い「州」を置く考え方">
+  <div class="kick a">政策5 道州制とは</div>
+  <h2 class="t a" style="--d:.1">府県に代わって、より広い「州」を置く考え方</h2>
+  <div class="row" style="margin-top:60px;align-items:center;gap:50px">
+    <div style="display:grid;grid-template-columns:repeat(3,140px);gap:14px">
+      <div class="a" style="--an:merge1;--du:1.6s;--d:.3;height:110px;border-radius:14px;background:var(--nm);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;color:var(--n)">府県</div>
+      <div class="a" style="--an:merge1;--du:1.6s;--d:.35;height:110px;border-radius:14px;background:var(--nm);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;color:var(--n)">府県</div>
+      <div class="a" style="--an:merge1;--du:1.6s;--d:.4;height:110px;border-radius:14px;background:var(--nm);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;color:var(--n)">府県</div>
+      <div class="a" style="--an:merge1;--du:1.6s;--d:.45;height:110px;border-radius:14px;background:var(--nm);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;color:var(--n)">府県</div>
+      <div class="a" style="--an:merge1;--du:1.6s;--d:.5;height:110px;border-radius:14px;background:var(--nm);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;color:var(--n)">府県</div>
+      <div class="a" style="--an:merge1;--du:1.6s;--d:.55;height:110px;border-radius:14px;background:var(--nm);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;color:var(--n)">府県</div>
+    </div>
+    <div class="a pop" style="--d:1.4;font-size:80px;color:var(--g);font-weight:900">➜</div>
+    <div class="a pop" style="--d:1.6;width:470px;height:240px;border-radius:30px;background:var(--n);color:#fff;display:flex;align-items:center;justify-content:center;font-size:64px;font-weight:900">関西州</div>
+  </div>
+  <div class="card g a up" style="--d:2;margin-top:50px;font-size:30px;font-weight:700;line-height:1.6">大阪府自身も2008年に、関西州が実現すれば大阪府は<b class="nv">「発展的解消」</b>すると示しました。<div style="font-size:20px;color:#6b7280;font-weight:500">大阪府「大阪発“地方分権改革”ビジョン（素案）」</div></div>
+  <style>@keyframes merge1{0%{opacity:0;transform:scale(.6)}40%{opacity:1;transform:scale(1)}100%{opacity:1;transform:scale(1)}}</style>
+  <aside class="notes">道州制は、いまの府県に代わって、より広い自治体、州を置く考え方です。大阪府自身も2008年に、関西州が実現すれば大阪府は「発展的解消」するという考えを示しました。</aside>
+</section>
+
+<section class="slide" data-title="都構想と道州制は、向きが逆">
+  <div class="kick a">政策5 特別区と道州制</div>
+  <h2 class="t a" style="--d:.1">都構想と道州制は、<span class="mk">向きが逆</span></h2>
+  <div class="row" style="margin-top:56px;gap:60px;justify-content:center">
+    <div class="card gr a lf" style="--d:.3;width:560px;text-align:center;padding:40px">
+      <div style="font-size:30px;font-weight:900">特別区（都構想）</div>
+      <svg width="160" height="180" viewBox="0 0 160 180" style="margin:20px 0"><g><polygon class="a pop" style="--d:.8" points="80,10 150,90 105,90 105,170 55,170 55,90 10,90" fill="#6b7280"/></g></svg>
+      <div style="font-size:36px;font-weight:900;color:#374151">府を「都」として<br>強くする</div>
+      <div style="font-size:20px;margin-top:14px">大都市地域特別区設置法 第10条</div>
+    </div>
+    <div class="card a rt" style="--d:.5;width:560px;text-align:center;padding:40px">
+      <div style="font-size:30px;font-weight:900;color:var(--n)">関西州（道州制）</div>
+      <svg width="160" height="180" viewBox="0 0 160 180" style="margin:20px 0"><g><polygon class="a pop" style="--d:1" points="80,170 150,90 105,90 105,10 55,10 55,90 10,90" fill="#043E80"/></g></svg>
+      <div style="font-size:36px;font-weight:900;color:var(--n)">府県に代わって<br>州を置く</div>
+      <div style="font-size:20px;margin-top:14px">州が置かれれば、特別区の仕組みは作り直し</div>
+    </div>
+  </div>
+  <aside class="notes">特別区は、府が法令上「都」とみなされる仕組みです。府を都として強くする都構想と、府県に代わって州を置く関西州とは、向きが逆です。</aside>
+</section>
+
+<section class="slide" data-title="強い府が残れば、州と府の二重行政の懸念">
+  <div class="kick a">政策5 都構想のその先</div>
+  <h2 class="t a" style="--d:.1">強い府が残れば、次は<span class="mk" style="--md:0.7">州と府の二重行政</span>？</h2>
+  <div style="position:relative;height:430px;margin-top:50px">
+    <div class="a pop abs" style="--d:.3;left:190px;top:0;width:1000px;height:400px;border-radius:30px;background:var(--nl);border:5px solid var(--n);padding:26px 34px;font-size:40px;font-weight:900;color:var(--n)">関西州　広域行政</div>
+    <div class="a pop abs" style="--d:.7;left:390px;top:120px;width:600px;height:230px;border-radius:26px;background:var(--gr);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:42px;font-weight:900;line-height:1.5">強大な権限を持つ府<span style="font-size:32px">こちらも広域行政</span></div>
+    <div class="a pop abs" style="--d:1.3;left:940px;top:70px;background:var(--g);color:var(--n);border-radius:999px;padding:14px 34px;font-size:36px;font-weight:900">二重行政の懸念</div>
+  </div>
+  <div class="src">声明（2026-12-19）</div>
+  <aside class="notes">道州制をめざす場合、広域行政は、都道府県に代わって州が担うことになります。府に広域行政の権限を集める都構想は、これと向きが逆です。仮に強大な権限を持つ府が残れば、次は州と府の二重行政が生じる懸念が大きいと考えます。</aside>
+</section>
+
+<section class="slide" data-title="3つの制度の、いまの形">
+  <div class="kick a">政策5 3つの制度を比べる</div>
+  <h2 class="t a" style="--d:.1">まず、いまの形</h2>
+  <div class="row" style="margin-top:34px;gap:28px;align-items:stretch">
+    <div class="a up" style="--d:0.3;flex:1"><div style="background:var(--nl);border-radius:16px;padding:14px;text-align:center;font-size:36px;font-weight:900;color:var(--n)">指定都市<span style="font-size:22px;margin-left:12px">いま</span></div><div style="margin-top:16px;border:4px solid var(--n);border-radius:18px;padding:18px;height:330px;background:#fff"><div style="font-size:25px;font-weight:900;color:var(--n)">大阪府</div><div style="background:var(--nl);border-radius:12px;padding:24px;text-align:center;font-size:36px;font-weight:900;color:var(--n);margin-top:16px">大阪市</div><div style="background:var(--grl);border-radius:10px;text-align:center;font-size:25px;font-weight:700;padding:15px 4px;margin-top:14px;font-weight:500;color:#4b5563">堺市・ほかの市町村</div></div><div style="font-size:25px;margin-top:14px;text-align:center;font-weight:700">府の中（二層）</div></div>
+    <div class="a up" style="--d:0.55;flex:1"><div style="background:#5f6670;border-radius:16px;padding:14px;text-align:center;font-size:36px;font-weight:900;color:#fff">特別区<span style="font-size:22px;margin-left:12px">都構想</span></div><div style="margin-top:16px;border:8px solid var(--n);border-radius:18px;padding:18px;height:330px;background:#fff"><div style="font-size:25px;font-weight:900;color:var(--n)">大阪府 →「都」とみなす</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px"><div style="background:var(--grl);border-radius:10px;text-align:center;font-size:25px;font-weight:700;padding:15px 4px">特別区</div><div style="background:var(--grl);border-radius:10px;text-align:center;font-size:25px;font-weight:700;padding:15px 4px">特別区</div><div style="background:var(--grl);border-radius:10px;text-align:center;font-size:25px;font-weight:700;padding:15px 4px">特別区</div><div style="background:var(--grl);border-radius:10px;text-align:center;font-size:25px;font-weight:700;padding:15px 4px">特別区</div></div><div style="background:var(--grl);border-radius:10px;text-align:center;font-size:25px;font-weight:700;padding:15px 4px;margin-top:14px;font-weight:500;color:#4b5563">堺市・ほかの市町村</div></div><div style="font-size:25px;margin-top:14px;text-align:center;font-weight:700">大阪市は廃止</div></div>
+    <div class="a up" style="--d:0.8;flex:1"><div style="background:var(--g);border-radius:16px;padding:14px;text-align:center;font-size:36px;font-weight:900;color:var(--n)">特別市<span style="font-size:22px;margin-left:12px">党の法案</span></div><div style="display:flex;gap:12px"><div style="flex:1"><div style="margin-top:16px;border:4px solid var(--n);border-radius:18px;padding:18px;height:330px;background:#fff"><div style="font-size:25px;font-weight:900;color:var(--n)">大阪府</div><div style="background:var(--grl);border-radius:10px;text-align:center;font-size:25px;font-weight:700;padding:15px 4px;margin-top:50px;font-weight:500;color:#4b5563;line-height:1.5">堺市・<br>ほかの<br>市町村</div></div></div><div style="flex:1;margin-top:16px;background:var(--g);border-radius:18px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:38px;font-weight:900;color:var(--n);line-height:1.35">大阪<br>特別市</div></div><div style="font-size:25px;margin-top:14px;text-align:center;font-weight:700">府の外（一層）</div></div>
+  </div>
+  <aside class="notes">将来の選択肢を狭めない形はどれか。3つの制度を比べます。まず、いまの形です。指定都市は、府の中にある二層の形。特別区は、大阪市を廃止して、府を「都」とみなします。特別市は、府の外に出て、市域で府県の仕事も担う一層の形です。</aside>
+</section>
+
+<section class="slide" data-title="関西州ができると、形はどうなる？">
+  <div class="kick a">政策5 3つの制度を比べる</div>
+  <h2 class="t a" style="--d:.1">関西州ができると、<span class="mk" style="--md:0.7">広域の仕事は州へ</span></h2>
+  <div class="row" style="margin-top:34px;gap:28px;align-items:stretch">
+    <div class="a up" style="--d:0.3;flex:1"><div style="margin-top:16px;border:4px solid var(--n);border-radius:18px;padding:18px;height:330px;background:#fff"><div style="font-size:25px;font-weight:900;color:var(--n)">関西州</div><div style="background:var(--nl);border-radius:12px;padding:24px;text-align:center;font-size:36px;font-weight:900;color:var(--n);margin-top:16px">大阪市</div><div style="border:3px dashed #9ca3af;border-radius:12px;padding:6px;text-align:center;font-size:24px;font-weight:700;color:#4b5563;margin-top:10px;line-height:1.4">府の仕事は？<br>州と市で配り直し</div></div><div class="a pop" style="--d:1.2;margin-top:16px;background:var(--grl);border-radius:16px;padding:12px;text-align:center"><div style="font-size:48px;line-height:1.05;font-weight:900;color:var(--gr)">△</div><div style="font-size:29px;font-weight:900;color:#374151">仕事の配り直し</div></div></div>
+    <div class="a up" style="--d:0.55;flex:1"><div style="margin-top:16px;border:4px solid var(--n);border-radius:18px;padding:18px;height:330px;background:#fff"><div style="font-size:25px;font-weight:900;color:var(--n)">関西州</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px"><div style="background:var(--grl);border-radius:10px;text-align:center;font-size:25px;font-weight:700;padding:15px 4px">特別区</div><div style="background:var(--grl);border-radius:10px;text-align:center;font-size:25px;font-weight:700;padding:15px 4px">特別区</div><div style="background:var(--grl);border-radius:10px;text-align:center;font-size:25px;font-weight:700;padding:15px 4px">特別区</div><div style="background:var(--grl);border-radius:10px;text-align:center;font-size:25px;font-weight:700;padding:15px 4px">特別区</div></div><div style="border:3px dashed #9ca3af;border-radius:12px;padding:6px;text-align:center;font-size:24px;font-weight:700;color:#4b5563;margin-top:10px;line-height:1.4">府（都）に代わる<br>お金の調整役は？</div></div><div class="a pop" style="--d:1.5;margin-top:16px;background:var(--grl);border-radius:16px;padding:12px;text-align:center"><div style="font-size:48px;line-height:1.05;font-weight:900;color:var(--gr)">✕</div><div style="font-size:29px;font-weight:900;color:#374151">向きが逆</div></div></div>
+    <div class="a up" style="--d:0.8;flex:1"><div style="margin-top:16px;border:4px solid var(--n);border-radius:18px;padding:18px;height:330px;background:#fff"><div style="font-size:25px;font-weight:900;color:var(--n)">関西州</div><div style="background:var(--g);border-radius:14px;padding:44px 10px;text-align:center;font-size:42px;font-weight:900;color:var(--n);margin-top:44px">大阪特別市<div style="font-size:25px">府県の仕事ごと、そのまま</div></div></div><div class="a pop" style="--d:1.8;margin-top:16px;background:var(--n);border-radius:16px;padding:12px;text-align:center"><div style="font-size:48px;line-height:1.05;font-weight:900;color:var(--g)">◎</div><div style="font-size:29px;font-weight:900;color:#fff">そのまま州の下へ</div></div></div>
+  </div>
+  <div class="src">◎△✕は、関西州への移りやすさについての私たちの評価</div>
+  <aside class="notes">関西州ができると、広域の仕事は州へ移ります。指定都市は、府に任せていた仕事の配り直しが必要です。特別区は、府を強くする仕組みなので、向きが逆です。特別市なら、形を変えずに、そのまま州の下に入れます。これは、関西州への移りやすさについての私たちの評価です。</aside>
+</section>
+
+<section class="slide" data-title="特別市なら、京都・大阪・神戸が同じ制度を選べる">
+  <div class="kick a">政策5 多核の関西</div>
+  <h2 class="t a" style="--d:.1">京都・大阪・神戸が、<span class="mk" style="--md:0.7">同じ制度</span>を選べる</h2>
+  <div class="a fd" style="--d:.2;margin-top:36px;border:5px solid var(--n);border-radius:30px;background:#f4f7fb;padding:26px 30px">
+    <div style="font-size:32px;font-weight:900;color:var(--n)">関西州</div>
+    <div class="row" style="justify-content:space-around;margin-top:6px"><div class="a pop" style="--d:0.5;width:390px;height:200px;border-radius:50%;background:var(--g);display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--n)"><div style="font-size:48px;font-weight:900">京都市</div><div style="font-size:25px;font-weight:700">特別市を選べる</div></div><div class="a pop" style="--d:0.3;width:390px;height:200px;border-radius:50%;background:var(--g);border:7px solid var(--n);display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--n)"><div style="font-size:48px;font-weight:900">大阪市</div><div style="font-size:25px;font-weight:700">特別市</div></div><div class="a pop" style="--d:0.7;width:390px;height:200px;border-radius:50%;background:var(--g);display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--n)"><div style="font-size:48px;font-weight:900">神戸市</div><div style="font-size:25px;font-weight:700">特別市を選べる</div></div></div>
+    <div class="row a up" style="--d:1.1;gap:16px;margin-top:28px;font-size:27px;font-weight:700;color:#4b5563;text-align:center"><div style="flex:1;background:#fff;border:2px solid var(--nm);border-radius:14px;padding:16px">堺市　指定都市のまま</div><div style="flex:1.4;background:#fff;border:2px solid var(--nm);border-radius:14px;padding:16px">ほかの市町村　州が補い、支える</div></div>
+  </div>
+  <div class="src">州ができた場合のイメージ。特別市を選ぶかは、それぞれの市が決めること</div>
+  <aside class="notes">特別市は、大阪だけの制度ではありません。人口100万以上の指定都市が選べるので、京都市・神戸市も同じ土俵に立てます。特別区では、大阪だけが別の形になります。なお、特別市を選ぶかどうかは、それぞれの市が決めることです。</aside>
+</section>
+
+<section class="slide" data-title="大都市が、関西州をけん引する">
+  <div class="kick a">政策5 めざす関西の姿</div>
+  <h2 class="t a" style="--d:.1">大都市が、関西州を<span class="mk" style="--md:0.7">けん引する</span></h2>
+  <div style="margin-top:56px">
+    <div class="a fd" style="--d:.2;font-size:32px;font-weight:900;color:var(--gd)">州をけん引する大都市</div>
+    <div class="row" style="margin-top:16px"><div class="a pop" style="--d:0.3;flex:1;background:var(--g);color:var(--n);border-radius:24px;padding:40px 0;text-align:center;font-size:54px;font-weight:900">大阪市</div><div class="a pop" style="--d:0.45;flex:1;background:var(--g);color:var(--n);border-radius:24px;padding:40px 0;text-align:center;font-size:54px;font-weight:900">京都市</div><div class="a pop" style="--d:0.6;flex:1;background:var(--g);color:var(--n);border-radius:24px;padding:40px 0;text-align:center;font-size:54px;font-weight:900">神戸市</div></div>
+    <div class="a fd" style="--d:.9;font-size:32px;font-weight:900;color:var(--n);margin-top:44px">地域の中心となる都市</div>
+    <div class="row" style="margin-top:16px;gap:24px"><div class="a pop" style="--d:1;flex:1;background:var(--nl);color:var(--n);border-radius:20px;padding:28px 0;text-align:center;font-size:38px;font-weight:900">堺市</div><div class="a pop" style="--d:1.1;flex:1;background:var(--nl);color:var(--n);border-radius:20px;padding:28px 0;text-align:center;font-size:38px;font-weight:900">奈良市</div><div class="a pop" style="--d:1.2;flex:1;background:var(--nl);color:var(--n);border-radius:20px;padding:28px 0;text-align:center;font-size:38px;font-weight:900">和歌山市</div><div class="a pop" style="--d:1.3;flex:1;background:var(--nl);color:var(--n);border-radius:20px;padding:28px 0;text-align:center;font-size:38px;font-weight:900">大津市</div></div>
+  </div>
+  <div class="src">声明（2026-12-19）</div>
+  <aside class="notes">関西州を想定した場合、大阪市・京都市・神戸市が州をけん引する大都市となり、堺市・奈良市・和歌山市・大津市などが地域の中心となる。そうした姿が望ましいと考えます。</aside>
+</section>
+
+<section class="slide" data-title="将来の選択肢を狭めない形として、大阪市を残す。">
+  <div class="kick a">政策5 だから</div>
+  <div class="center" style="height:calc(100% - 44px)">
+    <div class="a" style="font-size:40px;font-weight:700;color:var(--gr)">関西州は、まだ制度のない構想。</div>
+    <div class="stmt a" style="--d:.5;margin-top:30px;font-size:70px">将来の<span class="mk" style="--md:1.1">選択肢を狭めない</span>形として、<br>大阪市を残す。</div>
+    <div class="a" style="--d:1;margin-top:40px;font-size:30px;font-weight:700;color:var(--n);line-height:1.7">特別市なら、府の仕事も担う市として、そのまま州の下へ。京都市・神戸市も同じ形を選べます。<br>廃止すれば、大阪が州都を担う足場を失います。</div>
+  </div>
+  <aside class="notes">関西州は、まだ制度のない構想です。特別市なら、そのまま州の下に入れ、京都市・神戸市も同じ形を選べます。大阪市を廃止すれば、大阪が州都を担う足場を失います。将来の選択肢を狭めない形として、大阪市を残すことを提案します。</aside>
+</section>
+
+<section class="slide dark sec" data-title="04 国・府・市に求めること" data-dark>
+  
+  <div class="secn a pop">04</div>
+  <div class="sect a" style="--d:.3">国・府・市に<br>求めること</div>
+  <div class="secbar a grow" style="--d:.6"></div>
+  <aside class="notes">続いて、国・府・市に求めることです。</aside>
+</section>
+
+<section class="slide" data-title="国に求める、4つのこと">
+  <div class="kick a">4 国（国会・政府）に</div>
+  <h2 class="t a" style="--d:.1">国に求める、4つのこと</h2>
+  <div style="margin-top:36px">
+    <div class="li a lf" style="--d:.3"><div class="b">1</div>特別市法案を審議し、特別市の制度をつくる</div>
+    <div class="li g a lf" style="--d:.5"><div class="b">2</div>特別市を、副首都の要件に加える</div>
+    <div class="li a lf" style="--d:.7"><div class="b">3</div>連携協約の道で求める連携事務の中身を、早く具体的に示す</div>
+    <div class="li a lf" style="--d:.9"><div class="b">4</div><div>老朽管の耐震化と水道の広域化へ、予算と補助の拡充に応える<small>大阪府と府域の水道事業体の要望</small></div></div>
+  </div>
+  <aside class="notes">国には4つ。特別市の制度をつくること。特別市を副首都の要件に加えること。連携事務の中身を早く具体的に示すこと。そして、水道の老朽管の耐震化と広域化への予算と補助の拡充です。</aside>
+</section>
+
+<section class="slide" data-title="府・大阪市・堺市に求める、3つのこと">
+  <div class="kick a">4 大阪府・大阪市・堺市に</div>
+  <h2 class="t a" style="--d:.1">府・大阪市・堺市に求める、3つのこと</h2>
+  <div style="margin-top:44px">
+    <div class="li a lf" style="--d:0.3"><div class="b">5</div><div>協約を「つなぎ」にとどめず、3者の協約と共同の基本計画にいま着手</div></div>
+    <div class="li g a lf" style="--d:0.55"><div class="b">6</div><div>住民投票の前に、選択肢と公平で客観的な財政の見通しを示す<small>経済成長率などの前提をそろえて</small></div></div>
+    <div class="li a lf" style="--d:0.8"><div class="b">7</div><div>住民投票の期間を、統一地方選挙の選挙期間と重ねない</div></div>
+  </div>
+  <aside class="notes">大阪府・大阪市・堺市には3つ。堺市も加えた3者の協約と共同の基本計画づくりに、いま着手すること。住民投票の前に、選択肢と、前提をそろえた公平で客観的な財政の見通しを示すこと。そして、住民投票の期間を統一地方選挙と重ねないことです。</aside>
+</section>
+
+<section class="slide" data-title="私たちが取り組む、3つのこと">
+  <div class="kick a">4 私たち国民民主党は</div>
+  <h2 class="t a" style="--d:.1">私たちが取り組む、3つのこと</h2>
+  <div class="row nvy" style="margin-top:56px;gap:28px;align-items:stretch">
+    <div class="card n a pop" style="--d:0.3;flex:1;padding:44px 40px;min-height:330px"><div style="font-size:28px;font-weight:900;opacity:.85">8　国会で</div><div style="font-size:36px;font-weight:900;line-height:1.45;margin-top:24px">特別市の制度化と<br>副首都の要件への<br>追加</div><div style="font-size:26px;font-weight:500;line-height:1.7;margin-top:20px"></div></div>
+    <div class="card g a pop" style="--d:0.55;flex:1;padding:44px 40px;min-height:330px"><div style="font-size:28px;font-weight:900;opacity:.85">9　地方議会で</div><div style="font-size:36px;font-weight:900;line-height:1.45;margin-top:24px">連携協約の道を<br>提案し、実現に<br>取り組む</div><div style="font-size:26px;font-weight:500;line-height:1.7;margin-top:20px"></div></div>
+    <div class="card n a pop" style="--d:0.8;flex:1;padding:44px 40px;min-height:330px"><div style="font-size:28px;font-weight:900;opacity:.85">10　年明けの通常国会で</div><div style="font-size:36px;font-weight:900;line-height:1.45;margin-top:24px">住民の権利を守る<br>緊急立法に<br>取り組む</div><div style="font-size:26px;font-weight:500;line-height:1.7;margin-top:20px"></div></div>
+  </div>
+  <aside class="notes">私たち国民民主党は、国会で特別市の制度化と副首都の要件への追加を進めます。地方議会では連携協約の道を提案し、実現に取り組みます。そして、住民投票と統一地方選挙が重複した場合に備え、住民の権利を守る緊急立法に、年明けの通常国会で取り組みます。</aside>
+</section>
+
+<section class="slide dark sec" data-title="05 よくある疑問" data-dark>
+  
+  <div class="secn a pop">05</div>
+  <div class="sect a" style="--d:.3">よくある疑問</div>
+  <div class="secbar a grow" style="--d:.6"></div>
+  <aside class="notes">最後に、よくある疑問にお答えします。</aside>
+</section>
+
+<section class="slide" data-title="Q1 府も連携協約を使うと言っている。何が違うのか。">
+  <div class="kick a">5 よくある疑問</div>
+  <div class="qbox a lf" style="--d:.1"><span class="qn">Q1</span><span>府も連携協約を使うと言っている。何が違うのか。</span></div>
+  <div class="ans a up" style="--d:.6"><span class="an">A</span><div><div class="ah">違いは、2031年に<span class="mk" style="--md:1.2">大阪市を廃止するかどうか</span>。</div><div class="as">私たちは連携協約のまま大阪市を残し、二重行政は新しい選択肢の特別市で解消します。元に戻せない廃止と、約624億円の初期費用をかけてまで、特別区に移る必要はありません。</div></div></div>
+  <aside class="notes">府も連携協約を使うのなら、何が違うのか。違いは、2031年に大阪市を廃止するかどうかです。私たちは、連携協約のまま大阪市を残し、二重行政は特別市で解消します。元に戻せない廃止と、約624億円の初期費用をかけてまで、特別区に移る必要はありません。</aside>
+</section>
+
+<section class="slide" data-title="Q2 連携協約は、府と市が仲違いしたら壊れないか。">
+  <div class="kick a">5 よくある疑問</div>
+  <div class="qbox a lf" style="--d:.1"><span class="qn">Q2</span><span>連携協約は、府と市が仲違いしたら壊れないか。</span></div>
+  <div class="ans a up" style="--d:.6"><span class="an">A</span><div><div class="ah">やめるにも、<span class="mk" style="--md:1.2">議会の議決</span>が要ります。</div><div class="as">もめたときは、自治紛争処理委員に解決策を示してもらう仕組みも。守らなければ副首都の指定が解除されることもあり、それが守らせる力になります。</div></div></div>
+  <aside class="notes">連携協約は、府と市が仲違いしたら壊れないか。やめるにも議会の議決が要ります。守らなければ副首都の指定が解除されることもあり、それが守らせる力になります。</aside>
+</section>
+
+<section class="slide" data-title="Q3 大阪市が府から抜けたら、府が弱くならないか。">
+  <div class="kick a">5 よくある疑問</div>
+  <div class="qbox a lf" style="--d:.1"><span class="qn">Q3</span><span>大阪市が府から抜けたら、府が弱くならないか。</span></div>
+  <div class="ans a up" style="--d:.6"><span class="an">A</span><div><div class="ah"><span class="mk" style="--md:1.2">役割分担と財政調整</span>の両面で、支えます。</div><div class="as">府は、残る市町村の補完・支援と、広域の施策などに集中。特別市と府の間では、国が財政調整の制度などの措置を講じます（党の法案）。</div></div></div>
+  <aside class="notes">大阪市が府から抜けたら、府が弱くならないか。党の法案は、役割分担と財政調整の両面で仕組みを定めています。府は残る市町村の補完・支援と広域の施策に力を注ぎ、特別市と府の間では、財源の釣り合いをとる措置を国が講じます。</aside>
+</section>
+
+<section class="slide" data-title="Q4 特別市は法律がない。実現しない案ではないか。">
+  <div class="kick a">5 よくある疑問</div>
+  <div class="qbox a lf" style="--d:.1"><span class="qn">Q4</span><span>特別市は法律がない。実現しない案ではないか。</span></div>
+  <div class="ans a up" style="--d:.6"><span class="an">A</span><div><div class="ah">だからこそ、<span class="mk" style="--md:1.2">法案を国会に</span>出しています。</div><div class="as">総務大臣も、特別市の制度化の是非などは「結論を得るべく引き続き議論が深められる段階」と答弁。まず連携協約で副首都になり、制度ができたときに大阪市民が選べるようにします。</div></div></div>
+  <aside class="notes">特別市は法律がないのでは。だからこそ、国民民主党は法案を国会に出しています。国の調査会も検討を続けています。今すぐ移るのではなく、まず連携協約で副首都になり、制度ができたときに大阪市民が選べるようにします。</aside>
+</section>
+
+<section class="slide" data-title="Q5 国民民主党は副首都法に反対したのに、<br>なぜ「副首都になれる」と言うのか。">
+  <div class="kick a">5 よくある疑問</div>
+  <div class="qbox a lf" style="--d:.1"><span class="qn">Q5</span><span>国民民主党は副首都法に反対したのに、<br>なぜ「副首都になれる」と言うのか。</span></div>
+  <div class="ans a up" style="--d:.6"><span class="an">A</span><div><div class="ah"><span class="mk" style="--md:1.2">副首都には反対していません</span>。</div><div class="as">反対したのは、法律に不備があったから。法律ができた以上、大阪市をなくさない連携協約の道で副首都を実現し、特別市という選択肢を国会で用意します。</div></div></div>
+  <aside class="notes">国民民主党は副首都法に反対したのでは。副首都には反対していません。反対したのは法律に不備があったからです。</aside>
+</section>
+
+<section class="slide" data-title="Q6 堺市は、協約に入らなくてもよいのではないか。">
+  <div class="kick a">5 よくある疑問</div>
+  <div class="qbox a lf" style="--d:.1"><span class="qn">Q6</span><span>堺市は、協約に入らなくてもよいのではないか。</span></div>
+  <div class="ans a up" style="--d:.6"><span class="an">A</span><div><div class="ah">2つの指定都市がそろうほうが、<span class="mk" style="--md:1.2">体制として強い</span>。</div><div class="as">法令上の要件ではありませんが、国の法令は堺市も同じ協約に加われると定めています。堺市民も置き去りにしません。</div></div></div>
+  <aside class="notes">堺市は協約に入らなくてもよいのでは。法令上の要件ではありませんが、2つの指定都市がそろうほうが体制として強く、堺市民も置き去りにしません。</aside>
+</section>
+
+<section class="slide" data-title="Q7 今回の住民投票は、前の2回とは違うのではないか。">
+  <div class="kick a">5 よくある疑問</div>
+  <div class="qbox a lf" style="--d:.1"><span class="qn">Q7</span><span>今回の住民投票は、前の2回とは違うのではないか。</span></div>
+  <div class="ans a up" style="--d:.6"><span class="an">A</span><div><div class="ah"><span class="mk" style="--md:1.2">同じです</span>。問われるのは、大阪市の廃止。</div><div class="as">副首都法ができても、この点は変わりません。反対が多数になっても、副首都は連携協約で実現できます。</div></div></div>
+  <aside class="notes">今回の住民投票は、前の2回とは違うのではないか。同じです。問われるのは、大阪市を廃止して特別区を設けることへの賛否です。副首都の指定を受ける道は連携協約もあり、反対が多数になっても、副首都は実現できます。</aside>
+</section>
+
+<section class="slide" data-title="Q8 特別区なら、指定が取り消されることはないのでは。">
+  <div class="kick a">5 よくある疑問</div>
+  <div class="qbox a lf" style="--d:.1"><span class="qn">Q8</span><span>特別区なら、指定が取り消されることはないのでは。</span></div>
+  <div class="ans a up" style="--d:.6"><span class="an">A</span><div><div class="ah"><span class="mk" style="--md:1.2">取り消されないとは限りません</span>。</div><div class="as">指定の解除は、どの道で指定を受けたかで分けずに定められています（副首都法 第18条第6項）。</div></div></div>
+  <aside class="notes">特別区にすれば、副首都の指定が取り消されることはないのではないか。副首都法は、要件を欠いたときの解除を、どの道で指定を受けたかで分けずに定めています。特別区にしても、取り消されないと決まるわけではありません。</aside>
+</section>
+
+<section class="slide" data-title="Q9 特別区にすれば、財政は良くなるのではないか。">
+  <div class="kick a">5 よくある疑問</div>
+  <div class="qbox a lf" style="--d:.1"><span class="qn">Q9</span><span>特別区にすれば、財政は良くなるのではないか。</span></div>
+  <div class="ans a up" style="--d:.6"><span class="an">A</span><div><div class="ah">交付税は、<span class="mk" style="--md:1.2">年244億〜737億円のマイナス</span>見込み。</div><div class="as">府の試算も、2035年度まで財源対策が要るとしています。経済成長率の前提もそろっていません。同じ前提で比べ直すことを求めます。</div></div></div>
+  <aside class="notes">特別区にすれば、財政は良くなるのではないか。府の試算も、合算算定の影響を年244億円から737億円のマイナスと見込み、2035年度まで財源対策が要るとしています。設置する場合としない場合の成長率の前提もそろっていません。同じ前提で比べ直すことを求めます。</aside>
+</section>
+
+<section class="slide" data-title="大阪市を「残す道」と「なくす道」">
+  <div class="kick a">まとめ</div>
+  <h2 class="t a" style="--d:.1">大阪市を「残す道」と「なくす道」</h2>
+  <div style="margin-top:34px;display:grid;grid-template-columns:240px 1fr 1fr;gap:10px 14px">
+    <div></div>
+    <div class="a pop" style="--d:.2;background:var(--g);border-radius:16px;padding:16px 26px"><div style="font-size:36px;font-weight:900;color:var(--n)">残す道</div></div>
+    <div class="a pop" style="--d:.3;background:#5f6670;border-radius:16px;padding:16px 26px;color:#fff"><div style="font-size:36px;font-weight:900">なくす道（都構想）</div></div>
+
+    <div class="a lf" style="--d:.6;font-size:28px;font-weight:900;color:var(--n);padding:18px 0">副首都に<br>なるのは</div>
+    <div class="a fd" style="--d:.7;background:var(--gl);border-radius:14px;padding:18px 26px"><div style="font-size:34px;font-weight:900;color:var(--n)">2028年4月</div><div style="font-size:21px">協約のまま続ける</div></div>
+    <div class="a fd" style="--d:.8;background:var(--grl);border-radius:14px;padding:18px 26px"><div style="font-size:34px;font-weight:900;color:#4b5563">2028年4月</div><div style="font-size:21px">2031年1月までは協約で「つなぎ」</div></div>
+
+    <div class="a lf" style="--d:1;font-size:28px;font-weight:900;color:var(--n);padding:18px 0">二重行政は</div>
+    <div class="a fd" style="--d:1.1;background:var(--gl);border-radius:14px;padding:18px 26px"><div style="font-size:34px;font-weight:900;color:var(--n)">「特別市」で解決</div><div style="font-size:21px">新しい選択肢</div></div>
+    <div class="a fd" style="--d:1.2;background:var(--grl);border-radius:14px;padding:18px 26px"><div style="font-size:34px;font-weight:900;color:#4b5563">府に一元化</div></div>
+
+    <div class="a lf" style="--d:1.4;font-size:28px;font-weight:900;color:var(--n);padding:18px 0">大阪市は</div>
+    <div class="a fd" style="--d:1.5;background:var(--gl);border-radius:14px;padding:18px 26px"><div style="font-size:34px;font-weight:900;color:var(--n)">残る</div><div style="font-size:21px">特別市を選ぶかは、市民が住民投票で</div></div>
+    <div class="a fd" style="--d:1.6;background:var(--grl);border-radius:14px;padding:18px 26px"><div style="font-size:34px;font-weight:900;color:#4b5563">廃止</div><div style="font-size:21px">4つの特別区に。<b>元に戻せない</b></div></div>
+  </div>
+  <aside class="notes">まとめです。どちらの道でも、副首都は国の想定で2028年4月から。大阪市を残し、二重行政は新しい選択肢の特別市で解決するか。大阪市を廃止して4つの特別区にし、元に戻せなくするか。違いはここです。</aside>
+</section>
+
+<section class="slide" data-title="暮らしに直結する政策を訴える">
+  <div class="kick a">統一地方選挙に臨む基本姿勢</div>
+  <h2 class="t a" style="--d:.1">大阪を守り、発展させる。<span class="mk" style="--md:0.7">暮らしに向き合う</span>。</h2>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:54px"><div class="card g a pop" style="--d:0.3;text-align:center;padding:46px 10px;font-size:44px;font-weight:900;color:var(--n)">手取りの増加</div><div class="card a pop" style="--d:0.45;text-align:center;padding:46px 10px;font-size:44px;font-weight:900;color:var(--n)">子育て・教育</div><div class="card a pop" style="--d:0.6;text-align:center;padding:46px 10px;font-size:44px;font-weight:900;color:var(--n)">医療・福祉</div><div class="card g a pop" style="--d:0.75;text-align:center;padding:46px 10px;font-size:44px;font-weight:900;color:var(--n)">地域経済の活性化</div></div>
+  <div class="lead a" style="--d:1.2;margin-top:44px">府内各地で、<b class="nv">前回比5倍の候補者</b>を擁立します。</div>
+  <div class="src">声明（2026-12-19）</div>
+  <aside class="notes">統一地方選挙では、この基本方針のもと、大阪を守り、発展させるとともに、手取りの増加、子育て・教育、医療・福祉、地域経済の活性化など、暮らしに直結する政策を訴えます。大阪市会議員選挙をはじめ、府内各地で前回比5倍の候補者を擁立します。</aside>
+</section>
+
+<section class="slide" data-title="大都市制度対策本部を新設">
+  <div class="kick a">推進体制（2026年12月19日）</div>
+  <h2 class="t a" style="--d:.1">「<span class="mk" style="--md:0.7">大都市制度対策本部</span>」を新設</h2>
+  <div style="margin-top:40px;width:520px;margin-left:auto;margin-right:auto"><div class="a up" style="--d:0.3;background:var(--n);color:#fff;border-radius:18px;padding:22px 26px;text-align:center"><div style="font-size:24px;font-weight:700;opacity:.85">本部長</div><div style="font-size:46px;font-weight:900;margin-top:4px">足立康史</div></div></div>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-top:22px"><div class="a up" style="--d:0.5;background:var(--nl);color:var(--n);border-radius:18px;padding:22px 26px;text-align:center"><div style="font-size:24px;font-weight:700;opacity:.85">副本部長</div><div style="font-size:36px;font-weight:900;margin-top:4px">水落康一郎</div></div><div class="a up" style="--d:0.6;background:var(--nl);color:var(--n);border-radius:18px;padding:22px 26px;text-align:center"><div style="font-size:24px;font-weight:700;opacity:.85">幹事長</div><div style="font-size:36px;font-weight:900;margin-top:4px">田辺信広</div></div><div class="a up" style="--d:0.7;background:var(--nl);color:var(--n);border-radius:18px;padding:22px 26px;text-align:center"><div style="font-size:24px;font-weight:700;opacity:.85">副幹事長</div><div style="font-size:36px;font-weight:900;margin-top:4px">西拓郎</div></div><div class="a up" style="--d:0.8;background:var(--nl);color:var(--n);border-radius:18px;padding:22px 26px;text-align:center"><div style="font-size:24px;font-weight:700;opacity:.85">副幹事長</div><div style="font-size:36px;font-weight:900;margin-top:4px">藤原洋一</div></div><div class="a up" style="--d:0.9;background:var(--nl);color:var(--n);border-radius:18px;padding:22px 26px;text-align:center"><div style="font-size:24px;font-weight:700;opacity:.85">幹事</div><div style="font-size:36px;font-weight:900;margin-top:4px">塩野智郎</div></div><div class="a up" style="--d:1;background:var(--nl);color:var(--n);border-radius:18px;padding:22px 26px;text-align:center"><div style="font-size:24px;font-weight:700;opacity:.85">幹事</div><div style="font-size:36px;font-weight:900;margin-top:4px">岡本忠志</div></div><div class="a up" style="--d:1.1;background:var(--nl);color:var(--n);border-radius:18px;padding:22px 26px;text-align:center"><div style="font-size:24px;font-weight:700;opacity:.85">幹事</div><div style="font-size:36px;font-weight:900;margin-top:4px">前田英倫</div></div><div class="a up" style="--d:1.2;background:var(--nl);color:var(--n);border-radius:18px;padding:22px 26px;text-align:center"><div style="font-size:24px;font-weight:700;opacity:.85">事務局長</div><div style="font-size:36px;font-weight:900;margin-top:4px">佐竹璃保</div></div></div>
+  <aside class="notes">国民民主党大阪府連は、2026年12月19日、大都市制度対策本部を新設しました。この体制で取り組みます。</aside>
+</section>
+
+<section class="slide dark" data-title="壊さず、つないで、強くする。" data-dark>
+  <svg class="abs" style="left:0;top:0" width="1600" height="900" viewBox="0 0 1600 900">
+  </svg>
+  <div class="center" style="position:relative">
+    <div class="a" style="font-size:34px;opacity:.85">私たちの提言「副首都大阪と大都市の未来」を、ひとことで。</div>
+    <div style="margin-top:50px;font-size:104px;font-weight:900;line-height:1.3;display:flex;gap:6px;white-space:nowrap">
+      <span class="a pop" style="--d:0.48">壊さず、</span><span class="a pop y" style="--d:0.86">つないで、</span><span class="a pop" style="--d:1.24">強くする。</span>
+    </div>
+    <div class="a" style="--d:1.81;margin-top:60px;font-size:28px;opacity:.8">これが、私たちの考える大阪のいちばん確かな道です。</div>
+    <div class="a" style="--d:2.1;margin-top:40px;font-size:22px;opacity:.6">国民民主党 大阪府総支部連合会</div>
+  </div>
+  <aside class="notes">壊さず、つないで、強くする。これが、私たちの考える大阪のいちばん確かな道です。</aside>
+</section>
+
+<section class="slide" data-title="出典（法令・法案）">
+  <div class="kick a">出典</div>
+  <h2 class="t a" style="--d:.1">出典（法令・法案）</h2>
+  <div class="a up" style="--d:.3;margin-top:40px;font-size:32px;line-height:1.75;font-weight:500">・副首都法・施行令・施行規則<br>・地方自治法<br>・大都市地域特別区設置法（大都市法）<br>・特別市法案（衆第24号・参第20号）<br>・府市一体条例<br>・憲法改正の国民投票法</div>
+  <aside class="notes">出典です。法令は、副首都法と施行令・施行規則、地方自治法、大都市法、特別市法案、府市一体条例などを参照しました。</aside>
+</section>
+
+<section class="slide" data-title="出典（国の資料）">
+  <div class="kick a">出典</div>
+  <h2 class="t a" style="--d:.1">出典（国の資料）</h2>
+  <div class="a up" style="--d:.3;margin-top:40px;font-size:32px;line-height:1.75;font-weight:500">・副首都整備推進本部 決定（2026-11-27）<br>・第34次地方制度調査会 中間報告（案、2026-12-14）<br>・参議院 特別委員会 附帯決議（2026-11-06）<br>・総務省 通知（2026-10-30）<br>・総務省「指定都市一覧」など<br>・「日本の統計」、社人研 推計人口（2023年）</div>
+  <aside class="notes">国の資料は、副首都整備推進本部の決定、地方制度調査会の中間報告案、国会の附帯決議、総務省の通知と大都市制度の資料、人口の統計と推計などです。</aside>
+</section>
+
+<section class="slide" data-title="出典（府・市などの資料）">
+  <div class="kick a">出典</div>
+  <h2 class="t a" style="--d:.1">出典（府・市などの資料）</h2>
+  <div class="a up" style="--d:.3;margin-top:40px;font-size:32px;line-height:1.75;font-weight:500">・特別区設置協定書（案）・説明資料（2026-11-26）<br>・府・市の推計人口（2026-11-01）、住民投票の結果<br>・水道の要望書・配布資料（2026-12-04）<br>・大阪市水道局 収支見通し（2026年2月版）<br>・府 分権改革ビジョン素案（2008）</div>
+  <aside class="notes">府と市の資料は、特別区設置協定書案と説明資料、推計人口、水道の要望書や収支見通しなどです。</aside>
+</section>
+
+<section class="slide" data-title="出典（会議・提言・声明）">
+  <div class="kick a">出典</div>
+  <h2 class="t a" style="--d:.1">出典（会議・提言・声明）</h2>
+  <div class="a up" style="--d:.3;margin-top:40px;font-size:32px;line-height:1.75;font-weight:500">・第22回副首都推進本部会議 資料2（2026-04-08）<br>・指定都市市長会 提言（2025-07）<br>・国民民主党大阪府連 提言・補論・声明（2026-12-19）</div>
+  <aside class="notes">このほか、副首都推進本部会議の資料、指定都市市長会の提言、そして国民民主党大阪府連の提言、補論、声明をもとにしています。</aside>
+</section>
+
+<section class="slide" data-title="出典（会議録・報道）">
+  <div class="kick a">出典</div>
+  <h2 class="t a" style="--d:.1">出典（会議録・報道）</h2>
+  <div class="a up" style="--d:.3;margin-top:40px;font-size:32px;line-height:1.75;font-weight:500">・衆議院本会議（2026-07-15）・参議院本会議（2026-07-24）<br>・参議院総務委員会（2026-12-17、文字起こしによる）<br>・時事通信（2026-10-27）<br>・産経新聞・毎日新聞・NHK（2026-12-09）<br>・日本経済新聞（2026-10-05）</div>
+  <aside class="notes">国会の会議録と、時事通信、産経新聞、毎日新聞、NHK、日本経済新聞の報道を参照しました。ご覧いただき、ありがとうございました。</aside>
+</section>
+
+
+</div>
+<div id="bar"></div><div id="pg"></div>
+
+<div id="nav"><button id="prev">◀ 前へ</button><button id="fs">全画面</button><button id="next">次へ ▶</button></div>
+
+<script>
+(function(){
+  var deck=document.getElementById('deck');
+  var slides=Array.prototype.slice.call(deck.querySelectorAll('section.slide'));
+  var bar=document.getElementById('bar'), pg=document.getElementById('pg');
+  var cur=-1;
+  function fit(){
+    var s=Math.min(window.innerWidth/1600, window.innerHeight/900);
+    deck.style.transform='scale('+s+')';
+  }
+  window.addEventListener('resize',fit); fit();
+  function goToSlide(i){
+    i=Math.max(0,Math.min(slides.length-1,i|0));
+    slides.forEach(function(sl,k){ if(k!==i) sl.classList.remove('active'); });
+    var s=slides[i];
+    s.classList.remove('active'); void s.offsetWidth; s.classList.add('active');
+    cur=i;
+    document.body.classList.toggle('dk', s.hasAttribute('data-dark'));
+    bar.style.width=((i+1)/slides.length*100)+'%';
+    document.getElementById('prev').disabled=(i===0); document.getElementById('next').disabled=(i===slides.length-1);
+    pg.textContent=(i+1)+' / '+slides.length;
+    try{history.replaceState(null,'','#'+(i+1));}catch(e){}
+    return i;
+  }
+  window.goToSlide=goToSlide;
+  function next(){goToSlide(cur+1)} function prev(){goToSlide(cur-1)}
+  function full(){
+    if(!document.fullscreenElement){ if(document.documentElement.requestFullscreen) document.documentElement.requestFullscreen(); }
+    else if(document.exitFullscreen){ document.exitFullscreen(); }
+  }
+  window.addEventListener('keydown',function(e){
+    if(['ArrowRight','PageDown',' ','Enter','ArrowDown'].indexOf(e.key)>=0){e.preventDefault();next();}
+    else if(['ArrowLeft','PageUp','Backspace','ArrowUp'].indexOf(e.key)>=0){e.preventDefault();prev();}
+    else if(e.key==='Home'){goToSlide(0);} else if(e.key==='End'){goToSlide(slides.length-1);}
+    else if(e.key==='f'||e.key==='F'){full();}
+  });
+  document.getElementById('next').onclick=function(e){e.stopPropagation();next()};
+  document.getElementById('prev').onclick=function(e){e.stopPropagation();prev()};
+  document.getElementById('fs').onclick=function(e){e.stopPropagation();full()};
+  deck.addEventListener('click',next);
+  var sx=null;
+  window.addEventListener('touchstart',function(e){sx=e.touches[0].clientX},{passive:true});
+  window.addEventListener('touchend',function(e){
+    if(sx===null) return; var dx=e.changedTouches[0].clientX-sx;
+    if(Math.abs(dx)>50){dx<0?next():prev();} sx=null;
+  });
+  var start=parseInt((location.hash||'').slice(1),10);
+  goToSlide(isNaN(start)?0:start-1);
+})();
+</script>
+</body>
+</html>
