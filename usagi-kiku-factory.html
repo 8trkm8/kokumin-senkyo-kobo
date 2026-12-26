@@ -404,7 +404,7 @@ function drawCover(ctx, video, W, H){
 }
 function drawTelop(ctx, W, H, text){
   if(!text) return;
-  var barH = 92, y = H - barH - 120;
+  var barH = 92, y = H - barH * 2 - 120; /* 帯1本分上に（上端 H-304） */
   ctx.fillStyle = "rgba(8,44,87,0.88)";
   ctx.fillRect(0, y, W, barH);
   ctx.fillStyle = "#f5b800";
@@ -441,8 +441,8 @@ function drawOverlay(ctx, W, H, t){
   var fade = 0.3;
   function drawOne(im, alpha){
     var dw = dh * im.naturalWidth / im.naturalHeight;
-    var baseX = W - 14 - dw / 2;   /* 足元の中心 */
-    var baseY = H - 228;           /* 底辺は名前テロップ（上端 H-212）の少し上 */
+    var baseX = 14 + dw / 2;       /* 左下：足元の中心 */
+    var baseY = H - 320;           /* 底辺は名前テロップ（上端 H-304）の少し上 */
     ctx.save();
     ctx.globalAlpha = alpha;
     ctx.translate(baseX, baseY + dy);
@@ -466,9 +466,9 @@ function drawOverlay(ctx, W, H, t){
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
     ctx.font = "bold 34px 'Zen Maru Gothic','Hiragino Maru Gothic ProN','Yu Gothic',sans-serif";
     var tw = ctx.measureText("＼うんうん／").width;
-    /* うさぎの真上：中心をうさぎの中心に揃え、耳の少し上に。右端で切れないよう収める */
-    var bx = Math.min(W - 14 - dw0 / 2, W - 8 - (tw / 2 + 5) * 1.05);
-    var by = H - 228 - dh - 28 + dy * 0.5;
+    /* うさぎの真上：中心をうさぎの中心に揃え、耳の少し上に。左端で切れないよう収める */
+    var bx = Math.max(14 + dw0 / 2, 8 + (tw / 2 + 5) * 1.05);
+    var by = H - 320 - dh - 28 + dy * 0.5;
     ctx.translate(bx, by);
     ctx.scale(pop, pop);
     ctx.lineJoin = "round";
